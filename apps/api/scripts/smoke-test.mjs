@@ -132,7 +132,7 @@ const smtpServer = net.createServer((socket) => {
         const matches = message.match(/\b\d{6}\b/g) || [];
         if (recipient && matches.length > 0) {
           const normalizedRecipient = recipient.toLowerCase();
-          deliveredCodes.set(normalizedRecipient, matches[matches.length - 1]);
+          deliveredCodes.set(normalizedRecipient, matches);
           deliveredCounts.set(
             normalizedRecipient,
             (deliveredCounts.get(normalizedRecipient) || 0) + 1
@@ -229,11 +229,14 @@ try {
   assert(challenge.rowCount === 1, "The pending challenge was not persisted.");
   assert(challenge.rows[0].code_hash !== "123456", "A raw OTP must never be stored.");
 
-  const firstCode = deliveredCodes.get(email);
-  assert(firstCode && /^\d{6}$/.test(firstCode), "The delivered verification email did not contain a six-digit code.");
+  const deliveredCandidates = deliveredCodes.get(email) || [];
+  const firstCode = deliveredCandidates.find(
+    (candidate) => codeHash(email, candidate) === challenge.rows[0].code_hash
+  );
   assert(
-    codeHash(email, firstCode) === challenge.rows[0].code_hash,
-    "The six-digit code parsed from the SMTP message does not match the challenge digest stored by the API."
+    firstCode && /^\d{6}$/.test(firstCode),
+    "No six-digit code in the delivered SMTP message matches the API's stored challenge digest. Captured candidates: " +
+      deliveredCandidates.join(", ")
   );
   const firstSession = await verifyRegistration(
     email,
