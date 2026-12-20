@@ -11,6 +11,13 @@ export type AuthSession = {
   user: AuthUser;
 };
 
+export type RegistrationPending = {
+  verificationRequired: true;
+  email: string;
+  emailSent?: boolean;
+  message: string;
+};
+
 export type SignInInput = {
   email: string;
   password: string;

@@ -1,20 +1,28 @@
-import type { AuthSession, SignInInput, SignUpInput } from "./contracts";
+import type {
+  AuthSession,
+  RegistrationPending,
+  SignInInput,
+  SignUpInput
+} from "./contracts";
 
 const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
 
 export class AuthApiError extends Error {
   readonly status: number | undefined;
+  readonly code: string | undefined;
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, code?: string) {
     super(message);
     this.name = "AuthApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
 type ApiErrorBody = {
   message?: unknown;
   error?: unknown;
+  code?: unknown;
 };
 
 async function post<T>(path: string, body: unknown): Promise<T> {
@@ -52,7 +60,8 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
     throw new AuthApiError(
       serverMessage || "لم تكتمل العملية. تحقق من البيانات وحاول مرة أخرى.",
-      response.status
+      response.status,
+      typeof payload?.code === "string" ? payload.code : undefined
     );
   }
 
@@ -85,8 +94,16 @@ export function signIn(input: SignInInput): Promise<AuthSession> {
   return postAuthSession("/v1/auth/login", input);
 }
 
-export function signUp(input: SignUpInput): Promise<AuthSession> {
-  return postAuthSession("/v1/auth/register", input);
+export function signUp(input: SignUpInput): Promise<RegistrationPending> {
+  return post<RegistrationPending>("/v1/auth/register", input);
+}
+
+export function verifyEmail(email: string, code: string): Promise<AuthSession> {
+  return postAuthSession("/v1/auth/verify-email", { email, code });
+}
+
+export function resendVerification(email: string): Promise<{ message: string }> {
+  return post<{ message: string }>("/v1/auth/resend-verification", { email });
 }
 
 export function refreshSession(refreshToken: string): Promise<AuthSession> {

@@ -10,12 +10,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthScreen, type AuthFormValues } from "./src/screens/AuthScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { IntroScreen } from "./src/screens/IntroScreen";
+import { VerifyEmailScreen } from "./src/screens/VerifyEmailScreen";
 import {
   AuthApiError,
   refreshSession,
+  resendVerification,
   revokeSession,
   signIn,
-  signUp
+  signUp,
+  verifyEmail
 } from "./src/auth/authApi";
 import type { AuthUser } from "./src/auth/contracts";
 import {
@@ -71,6 +74,8 @@ export default function App() {
   const [, setAccessToken] = useState<string | null>(null);
   const [introFinished, setIntroFinished] = useState(false);
   const [restoreError, setRestoreError] = useState("");
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [verificationNotice, setVerificationNotice] = useState("");
 
   const restoreExistingSession = useCallback(async () => {
     setSessionStatus("checking");
@@ -111,24 +116,62 @@ export default function App() {
   }, [restoreExistingSession]);
 
   const handleAuthentication = useCallback(async (values: AuthFormValues) => {
-    const session =
-      values.mode === "sign-up"
-        ? await signUp({
-            displayName: values.displayName ?? "",
-            email: values.email,
-            password: values.password,
-            acceptedTerms: true
-          })
-        : await signIn({
-            email: values.email,
-            password: values.password
-          });
+    if (values.mode === "sign-up") {
+      const registration = await signUp({
+        displayName: values.displayName ?? "",
+        email: values.email,
+        password: values.password,
+        acceptedTerms: true
+      });
+      setVerificationNotice(
+        registration.emailSent === false
+          ? "تم حفظ طلب الحساب، لكن تعذر إرسال رسالة التحقق. استخدم إعادة الإرسال بعد ضبط خدمة البريد."
+          : registration.message
+      );
+      setPendingEmail(registration.email);
+      return;
+    }
 
+    try {
+      const session = await signIn({
+        email: values.email,
+        password: values.password
+      });
+      await saveRefreshToken(session.refreshToken);
+      setAccessToken(session.accessToken);
+      setUser(session.user);
+      setPendingEmail(null);
+      setSessionStatus("signed-in");
+    } catch (error) {
+      if (error instanceof AuthApiError && error.code === "EMAIL_NOT_VERIFIED") {
+        setVerificationNotice("يجب تأكيد بريدك الإلكتروني قبل تسجيل الدخول. أعد إرسال الرمز إن لزم.");
+        setPendingEmail(values.email);
+        return;
+      }
+      throw error;
+    }
+  }, []);
+
+  const handleVerifyEmail = useCallback(async (code: string) => {
+    if (!pendingEmail) {
+      throw new Error("لم يتم العثور على البريد الإلكتروني المطلوب تأكيده.");
+    }
+    const session = await verifyEmail(pendingEmail, code);
     await saveRefreshToken(session.refreshToken);
     setAccessToken(session.accessToken);
     setUser(session.user);
+    setPendingEmail(null);
+    setVerificationNotice("");
     setSessionStatus("signed-in");
-  }, []);
+  }, [pendingEmail]);
+
+  const handleResendVerification = useCallback(async () => {
+    if (!pendingEmail) {
+      throw new Error("لم يتم العثور على البريد الإلكتروني المطلوب.");
+    }
+    const result = await resendVerification(pendingEmail);
+    setVerificationNotice(result.message);
+  }, [pendingEmail]);
 
   const handleSignOut = useCallback(async () => {
     const refreshToken = await readRefreshToken().catch(() => null);
@@ -160,6 +203,17 @@ export default function App() {
         <SessionUnavailable
           message={restoreError}
           onRetry={() => void restoreExistingSession()}
+        />
+      ) : pendingEmail ? (
+        <VerifyEmailScreen
+          email={pendingEmail}
+          initialNotice={verificationNotice}
+          onVerify={handleVerifyEmail}
+          onResend={handleResendVerification}
+          onBack={() => {
+            setPendingEmail(null);
+            setVerificationNotice("");
+          }}
         />
       ) : sessionStatus === "signed-in" && user ? (
         <HomeScreen user={user} onSignOut={() => void handleSignOut()} />

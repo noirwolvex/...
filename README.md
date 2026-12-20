@@ -2,36 +2,38 @@
 
 A Bahrain-first social platform planned for the GCC, with a mobile-first native app and a shared backend for future web experiences.
 
-## Current foundation
+## Repository layout
 
-- React Native + Expo SDK 58 + TypeScript.
+- Mobile app: React Native + Expo + TypeScript at the repository root.
+- API: NestJS + PostgreSQL + TypeScript in `apps/api`.
+- Database migration: `apps/api/database/migrations`.
+- Shared authentication contract: the API endpoints documented in `apps/api/README.md`.
+
+## Mobile app foundation
+
+- Expo SDK 58 and React Native.
 - Cinematic intro on each cold app launch, with a skip control.
 - Arabic-first sign-in and account creation screens.
-- Secure refresh-token persistence on iOS and Android.
+- Email verification before the first successful sign-in.
+- Secure refresh-token persistence using expo-secure-store.
 - Existing sessions are restored automatically; returning users do not see the login form again.
 - Temporary network failures keep the refresh token and show a retry screen.
-- Authentication API contract documented before a production backend is connected.
 
-## Run locally
+## API setup
 
-Requirements: Node.js 22.13 or newer and npm.
+Read [apps/api/README.md](apps/api/README.md) for local PostgreSQL, SMTP, migration, and API startup instructions.
 
-1. Install dependencies with npm install.
-2. Copy .env.example to .env and set EXPO_PUBLIC_API_URL when the authentication API is available.
-3. Run npm start.
-4. Open the project on an Android or iOS device using a compatible Expo client or development build.
+## Mobile setup
 
-Useful commands:
-- npm run android
-- npm run ios
-- npm run typecheck
+Requirements: Node.js 22.13+ and npm.
 
-## Authentication status
+1. Run `npm install` from the repository root.
+2. Copy `.env.example` to `.env`.
+3. Set `EXPO_PUBLIC_API_URL` to the API origin. For a physical phone, use the development computer's LAN IP address rather than localhost.
+4. Run `npm start`.
 
-The app screens and API client are implemented, but the authentication backend is not part of this milestone. Without EXPO_PUBLIC_API_URL, registration and login deliberately report that the account server is not connected. No fake local account is created.
+## Important status
 
-See docs/AUTHENTICATION-FLOW.md for the required API endpoints, response format, session lifecycle, and production security checklist.
+The app and API source have been added, and the local authentication flow is wired to the API contract. Actual sign-up requires PostgreSQL and valid SMTP settings. No credentials, secrets, or real user records are stored in this repository.
 
-## Temporary identifiers
-
-The repository title, display name, slug, URL scheme, and iOS/Android application identifiers are placeholders. Confirm the final brand and identifiers before the first public store release; changing app identifiers after publication requires a separate migration strategy.
+The public product name and iOS/Android identifiers are temporary and must be finalized before store submission.
