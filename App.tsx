@@ -182,9 +182,9 @@ export default function App() {
       acceptedTerms: true
     });
 
+    await establishSession(session);
     setPendingRegistration(null);
     setVerificationNotice("");
-    await establishSession(session);
   }, [establishSession, pendingRegistration]);
 
   const handleResendVerification = useCallback(async () => {

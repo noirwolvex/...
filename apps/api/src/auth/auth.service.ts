@@ -302,21 +302,8 @@ export class AuthService {
     let shouldSend = false;
 
     await this.database.transaction(async (client) => {
-      const user = await client.query<Pick<UserRecord, "id" | "email_verified_at">>(
-        `SELECT id, email_verified_at
-         FROM users
-         WHERE lower(email) = $1
-         FOR UPDATE`,
-        [email]
-      );
-      if (user.rows[0]?.email_verified_at) {
-        await client.query(
-          "DELETE FROM email_verification_challenges WHERE email = $1",
-          [email]
-        );
-        return;
-      }
-
+      // Keep the same lock order as registration and OTP verification:
+      // challenge row first, then account row.
       const challenge = await client.query<{ email: string }>(
         `UPDATE email_verification_challenges
          SET code_hash = $2,
@@ -336,7 +323,23 @@ export class AuthService {
          RETURNING email`,
         [email, codeHash]
       );
-      shouldSend = challenge.rowCount === 1;
+      if (challenge.rowCount !== 1) return;
+
+      const user = await client.query<Pick<UserRecord, "id" | "email_verified_at">>(
+        `SELECT id, email_verified_at
+         FROM users
+         WHERE lower(email) = $1
+         FOR UPDATE`,
+        [email]
+      );
+      if (user.rows[0]?.email_verified_at) {
+        await client.query(
+          "DELETE FROM email_verification_challenges WHERE email = $1",
+          [email]
+        );
+        return;
+      }
+      shouldSend = true;
     });
 
     if (shouldSend) {

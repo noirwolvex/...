@@ -76,7 +76,11 @@ jobs:
             sleep 1
           done
 
-          node scripts/smoke-test.mjs
+          if ! node scripts/smoke-test.mjs; then
+            echo "===== API SERVER LOG ====="
+            cat /tmp/social-platform-api.log || true
+            exit 1
+          fi
 
   mobile:
     runs-on: ubuntu-latest

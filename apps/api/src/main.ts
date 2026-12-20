@@ -33,7 +33,7 @@ async function bootstrap(): Promise<void> {
 
   app.use(
     "/v1/auth",
-    makeLimiter(15 * 60 * 1000, 25, "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.")
+    makeLimiter(15 * 60 * 1000, 60, "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.")
   );
   app.use(
     "/v1/auth/login",

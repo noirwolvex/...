@@ -81,8 +81,12 @@ async function verifyRegistration(email, code, displayName, password) {
       acceptedTerms: true
     }
   });
-  assert(response.ok, "Email verification failed with HTTP " + response.status + ".");
-  return readJson(response);
+  const payload = await readJson(response);
+  assert(
+    response.ok,
+    "Email verification failed with HTTP " + response.status + ": " + JSON.stringify(payload)
+  );
+  return payload;
 }
 
 async function createLegacyUnverifiedUser(email, oldPassword) {
@@ -227,6 +231,10 @@ try {
 
   const firstCode = deliveredCodes.get(email);
   assert(firstCode && /^\d{6}$/.test(firstCode), "The delivered verification email did not contain a six-digit code.");
+  assert(
+    codeHash(email, firstCode) === challenge.rows[0].code_hash,
+    "The six-digit code parsed from the SMTP message does not match the challenge digest stored by the API."
+  );
   const firstSession = await verifyRegistration(
     email,
     firstCode,
