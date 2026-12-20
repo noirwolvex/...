@@ -263,7 +263,7 @@ export default function App() {
       {showingIntro ? (
         <IntroScreen
           onComplete={() => setIntroFinished(true)}
-          checking={introFinished && (sessionStatus === "checking" || !typographyReady)}
+          checking={sessionStatus === "checking" || !typographyReady}
         />
       ) : sessionStatus === "unavailable" ? (
         <SessionUnavailable
