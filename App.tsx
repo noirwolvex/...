@@ -11,17 +11,14 @@ import { AuthScreen, type AuthFormValues } from "./src/screens/AuthScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { IntroScreen } from "./src/screens/IntroScreen";
 import { ProfileScreen } from "./src/screens/ProfileScreen";
-import { VerifyEmailScreen } from "./src/screens/VerifyEmailScreen";
 import {
   AuthApiError,
   getCurrentAccount,
   refreshSession,
-  resendVerification,
   revokeSession,
   saveCurrentProfile,
   signIn,
-  signUp,
-  verifyEmail
+  signUp
 } from "./src/auth/authApi";
 import type {
   AuthSession,
@@ -38,12 +35,6 @@ import {
 import { colors } from "./src/theme";
 
 type SessionStatus = "checking" | "signed-out" | "signed-in" | "unavailable";
-type PendingRegistration = {
-  email: string;
-  displayName: string;
-  password: string;
-};
-
 function errorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
@@ -88,8 +79,6 @@ export default function App() {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [introFinished, setIntroFinished] = useState(false);
   const [restoreError, setRestoreError] = useState("");
-  const [pendingRegistration, setPendingRegistration] = useState<PendingRegistration | null>(null);
-  const [verificationNotice, setVerificationNotice] = useState("");
   const [editingProfile, setEditingProfile] = useState(false);
 
   const establishSession = useCallback(async (session: AuthSession) => {
@@ -152,13 +141,13 @@ export default function App() {
 
   const handleAuthentication = useCallback(async (values: AuthFormValues) => {
     if (values.mode === "sign-up") {
-      const registration = await signUp({ email: values.email });
-      setVerificationNotice(registration.message);
-      setPendingRegistration({
-        email: values.email.trim().toLowerCase(),
+      const session = await signUp({
+        email: values.email,
         displayName: values.displayName?.trim() ?? "",
-        password: values.password
+        password: values.password,
+        acceptedTerms: true
       });
+      await establishSession(session);
       return;
     }
 
@@ -168,32 +157,6 @@ export default function App() {
     });
     await establishSession(session);
   }, [establishSession]);
-
-  const handleVerifyEmail = useCallback(async (code: string) => {
-    if (!pendingRegistration) {
-      throw new Error("انتهت خطوة التسجيل. أعد إدخال بيانات حسابك.");
-    }
-
-    const session = await verifyEmail({
-      email: pendingRegistration.email,
-      code,
-      displayName: pendingRegistration.displayName,
-      password: pendingRegistration.password,
-      acceptedTerms: true
-    });
-
-    await establishSession(session);
-    setPendingRegistration(null);
-    setVerificationNotice("");
-  }, [establishSession, pendingRegistration]);
-
-  const handleResendVerification = useCallback(async () => {
-    if (!pendingRegistration) {
-      throw new Error("انتهت خطوة التسجيل. أعد إدخال بيانات حسابك.");
-    }
-    const result = await resendVerification(pendingRegistration.email);
-    return result.message;
-  }, [pendingRegistration]);
 
   const handleSaveProfile = useCallback(async (input: SaveProfileInput) => {
     let token = accessToken;
@@ -284,17 +247,6 @@ export default function App() {
         <SessionUnavailable
           message={restoreError}
           onRetry={() => void restoreExistingSession()}
-        />
-      ) : pendingRegistration ? (
-        <VerifyEmailScreen
-          email={pendingRegistration.email}
-          initialNotice={verificationNotice}
-          onVerify={handleVerifyEmail}
-          onResend={handleResendVerification}
-          onBack={() => {
-            setPendingRegistration(null);
-            setVerificationNotice("");
-          }}
         />
       ) : sessionStatus === "signed-in" && user && (needsProfileSetup || editingProfile) ? (
         <ProfileScreen
