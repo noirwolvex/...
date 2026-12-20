@@ -292,6 +292,10 @@ export function AuthScreen({ onSubmit }: Props) {
     inputRange: [0, 1],
     outputRange: ["0deg", "360deg"]
   });
+  const reverseOrbitAngle = ringRotation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "-360deg"]
+  });
   const tabTranslate = tabProgress.interpolate({
     inputRange: [0, 1],
     outputRange: [0, -(tabItemWidth + 2)]
