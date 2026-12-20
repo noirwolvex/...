@@ -67,6 +67,8 @@ function SessionUnavailable({
 export default function App() {
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>("checking");
   const [user, setUser] = useState<AuthUser | null>(null);
+  // Access tokens are kept in memory only; only the rotating refresh token is persisted.
+  const [, setAccessToken] = useState<string | null>(null);
   const [introFinished, setIntroFinished] = useState(false);
   const [restoreError, setRestoreError] = useState("");
 
@@ -78,17 +80,20 @@ export default function App() {
       const storedRefreshToken = await readRefreshToken();
       if (!storedRefreshToken) {
         setUser(null);
+        setAccessToken(null);
         setSessionStatus("signed-out");
         return;
       }
 
       const session = await refreshSession(storedRefreshToken);
       await saveRefreshToken(session.refreshToken);
+      setAccessToken(session.accessToken);
       setUser(session.user);
       setSessionStatus("signed-in");
     } catch (error) {
       if (error instanceof AuthApiError && (error.status === 401 || error.status === 403)) {
         await clearRefreshToken();
+        setAccessToken(null);
         setUser(null);
         setSessionStatus("signed-out");
         return;
@@ -120,6 +125,7 @@ export default function App() {
           });
 
     await saveRefreshToken(session.refreshToken);
+    setAccessToken(session.accessToken);
     setUser(session.user);
     setSessionStatus("signed-in");
   }, []);
@@ -135,6 +141,7 @@ export default function App() {
     }
 
     await clearRefreshToken();
+    setAccessToken(null);
     setUser(null);
     setSessionStatus("signed-out");
   }, []);

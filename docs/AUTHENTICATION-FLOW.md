@@ -12,8 +12,8 @@
 
 ## Mobile token storage
 
-- Only the refresh token is persisted on the device.
-- The access token is intentionally kept in memory and should be short-lived.
+- Only the rotating refresh token is persisted on the device.
+- The short-lived access token is kept in React memory only and is not written to disk.
 - The refresh token is stored with expo-secure-store, backed by iOS Keychain and Android Keystore.
 - Never store passwords, raw credentials, or long-lived access tokens in AsyncStorage or plain files.
 
@@ -47,9 +47,9 @@ Request:
 
 ### Successful response
 
-All successful register, login, and refresh responses must return:
-- accessToken: short-lived bearer token
-- refreshToken: rotated refresh token
+Register, login, and refresh must return:
+- accessToken: short-lived bearer token (at least 16 characters)
+- refreshToken: rotated refresh token (at least 16 characters)
 - user: object containing id, displayName, email, and optional avatarUrl
 
 Refresh tokens should rotate on every successful refresh and the previous token should be invalidated server-side. Logout should revoke the current refresh-token family. Passwords must be hashed server-side with a modern password-hashing algorithm; they must never be logged.

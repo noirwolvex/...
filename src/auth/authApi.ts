@@ -63,16 +63,34 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return payload as T;
 }
 
+async function postAuthSession(path: string, body: unknown): Promise<AuthSession> {
+  const session = await post<Partial<AuthSession>>(path, body);
+  if (
+    typeof session.accessToken !== "string" ||
+    session.accessToken.length < 16 ||
+    typeof session.refreshToken !== "string" ||
+    session.refreshToken.length < 16 ||
+    !session.user ||
+    typeof session.user.id !== "string" ||
+    typeof session.user.displayName !== "string" ||
+    typeof session.user.email !== "string"
+  ) {
+    throw new AuthApiError("أعاد الخادم بيانات جلسة غير مكتملة. لم يتم حفظ تسجيل الدخول.");
+  }
+
+  return session as AuthSession;
+}
+
 export function signIn(input: SignInInput): Promise<AuthSession> {
-  return post<AuthSession>("/v1/auth/login", input);
+  return postAuthSession("/v1/auth/login", input);
 }
 
 export function signUp(input: SignUpInput): Promise<AuthSession> {
-  return post<AuthSession>("/v1/auth/register", input);
+  return postAuthSession("/v1/auth/register", input);
 }
 
 export function refreshSession(refreshToken: string): Promise<AuthSession> {
-  return post<AuthSession>("/v1/auth/refresh", { refreshToken });
+  return postAuthSession("/v1/auth/refresh", { refreshToken });
 }
 
 export async function revokeSession(refreshToken: string): Promise<void> {
