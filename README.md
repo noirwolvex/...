@@ -5,43 +5,37 @@ A Bahrain-first social platform planned for the GCC, with a mobile-first native 
 ## Repository layout
 
 - Mobile app: React Native + Expo + TypeScript at the repository root.
-- API: NestJS + PostgreSQL + TypeScript in `apps/api`.
-- Database migrations: `apps/api/database/migrations`.
-- Account contract and mobile API client: `src/auth`.
+- API: NestJS + PostgreSQL + TypeScript in apps/api.
+- Database migrations: apps/api/database/migrations.
+- Account contract and mobile API client: src/auth.
 
-## Mobile app foundation
+## Current foundation
 
-- Cinematic intro on each cold app launch, with a skip control.
+- Cinematic launch intro.
 - Arabic-first sign-in and account creation.
-- Email verification before first sign-in.
+- Email ownership challenge before account creation; proposed passwords are not stored before verification.
+- Argon2id password hashing and protected account APIs.
 - Secure refresh-token persistence using expo-secure-store.
+- Refresh rotation, replay detection, and server-side session revocation.
 - Returning users restore their session without being asked to sign in again.
-- New verified users complete profile setup before entering the home screen.
-- Users can edit their display name, unique username, bio, country, city, language, and account visibility.
+- New verified users complete profile setup before entering the signed-in area.
 
-## API capabilities
-
-- Registration and email verification.
-- Sign-in, refresh-token rotation, and sign-out.
-- Protected current-account and profile endpoints.
-- PostgreSQL persistence for accounts, sessions, verification codes, and profiles.
-
-See [apps/api/README.md](apps/api/README.md) for local setup and API details. See [docs/PROFILE-SYSTEM.md](docs/PROFILE-SYSTEM.md) for the onboarding/profile contract and current privacy scope.
-
-## Run locally
+## Local setup
 
 Requirements: Node.js 22.23.2, npm, and Docker Desktop.
 
-1. Run `npm install` from the repository root.
-2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL`.
-3. Configure `apps/api/.env` using `apps/api/.env.example`.
-4. Run `docker compose up --build -d` from the repository root.
-5. Run `npm start` from the repository root to start Expo.
+1. Run npm install from the repository root.
+2. Copy .env.example to .env and set EXPO_PUBLIC_API_URL.
+3. Configure apps/api/.env using apps/api/.env.example.
+4. Run docker compose up --build -d from the repository root.
+5. Run npm start from the repository root to start Expo.
 
-For a physical phone, use the development computer's LAN IP address instead of `localhost` in `EXPO_PUBLIC_API_URL`.
+For a physical phone, use the development computer's LAN IP address instead of localhost in EXPO_PUBLIC_API_URL during development. Production builds require HTTPS.
 
-## Important status
+See apps/api/README.md for API setup, auth contracts, migrations, and test coverage. See docs/AUTHENTICATION-FLOW.md for the complete account lifecycle.
 
-Source code and CI checks cover the mobile authentication/profile flow and the API/database schema. Actual sign-up still requires real SMTP credentials and a reachable API URL. The API has been smoke-tested against a temporary CI PostgreSQL database; production deployment and on-device testing remain separate tasks.
+## Current scope
 
-No credentials, secrets, or real user records are committed. The public product name and iOS/Android identifiers are temporary and must be finalized before store submission.
+The mobile application currently covers launch, registration, email verification, sign-in, session restoration, and profile setup/editing. The social feed, posts, follows, private messaging, notifications, media uploads, and admin tools have not been started.
+
+Real SMTP credentials, production API hosting, Android/iOS device testing, password reset, account deletion, multi-factor authentication, shared rate-limit storage, and public legal policies remain required before launch. The public product name and app identifiers are temporary.

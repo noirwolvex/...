@@ -5,6 +5,7 @@ on:
     branches:
       - feature/auth-backend
       - feature/profile-system
+      - fix/auth-security-hardening
   pull_request:
     branches:
       - main
@@ -19,6 +20,9 @@ jobs:
       VERIFICATION_CODE_PEPPER: "ci-only-verification-pepper-with-more-than-32-characters"
       PORT: "4000"
       API_BASE_URL: "http://127.0.0.1:4000"
+      SMTP_HOST: "127.0.0.1"
+      SMTP_PORT: "2525"
+      SMTP_FROM: "Social Platform CI <no-reply@example.invalid>"
     services:
       postgres:
         image: postgres:17-alpine
@@ -57,7 +61,7 @@ jobs:
         run: npm run typecheck
       - name: Build NestJS API
         run: npm run build
-      - name: API and PostgreSQL smoke test
+      - name: API and PostgreSQL authentication smoke test
         shell: bash
         run: |
           node dist/main.js > /tmp/social-platform-api.log 2>&1 &
@@ -72,7 +76,11 @@ jobs:
             sleep 1
           done
 
-          node scripts/smoke-test.mjs
+          if ! node scripts/smoke-test.mjs; then
+            echo "===== API SERVER LOG ====="
+            cat /tmp/social-platform-api.log || true
+            exit 1
+          fi
 
   mobile:
     runs-on: ubuntu-latest
