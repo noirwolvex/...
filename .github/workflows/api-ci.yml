@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - feature/auth-backend
+      - feature/profile-system
+      - fix/auth-security-hardening
   pull_request:
     branches:
       - main
@@ -17,6 +19,10 @@ jobs:
       JWT_ACCESS_SECRET: "ci-only-access-secret-with-more-than-32-characters"
       VERIFICATION_CODE_PEPPER: "ci-only-verification-pepper-with-more-than-32-characters"
       PORT: "4000"
+      API_BASE_URL: "http://127.0.0.1:4000"
+      SMTP_HOST: "127.0.0.1"
+      SMTP_PORT: "2525"
+      SMTP_FROM: "Social Platform CI <no-reply@example.invalid>"
     services:
       postgres:
         image: postgres:17-alpine
@@ -47,13 +53,15 @@ jobs:
         run: npm install
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=moderate
-      - name: Apply database migration
-        run: node scripts/migrate.mjs
+      - name: Apply database migrations
+        run: |
+          node scripts/migrate.mjs
+          node scripts/migrate.mjs
       - name: TypeScript check
         run: npm run typecheck
       - name: Build NestJS API
         run: npm run build
-      - name: API and PostgreSQL smoke test
+      - name: API and PostgreSQL authentication smoke test
         shell: bash
         run: |
           node dist/main.js > /tmp/social-platform-api.log 2>&1 &
@@ -63,13 +71,16 @@ jobs:
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:4000/v1/health; then
               echo
-              exit 0
+              break
             fi
             sleep 1
           done
 
-          cat /tmp/social-platform-api.log
-          exit 1
+          if ! node scripts/smoke-test.mjs; then
+            echo "===== API SERVER LOG ====="
+            cat /tmp/social-platform-api.log || true
+            exit 1
+          fi
 
   mobile:
     runs-on: ubuntu-latest

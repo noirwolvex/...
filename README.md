@@ -5,35 +5,37 @@ A Bahrain-first social platform planned for the GCC, with a mobile-first native 
 ## Repository layout
 
 - Mobile app: React Native + Expo + TypeScript at the repository root.
-- API: NestJS + PostgreSQL + TypeScript in `apps/api`.
-- Database migration: `apps/api/database/migrations`.
-- Shared authentication contract: the API endpoints documented in `apps/api/README.md`.
+- API: NestJS + PostgreSQL + TypeScript in apps/api.
+- Database migrations: apps/api/database/migrations.
+- Account contract and mobile API client: src/auth.
 
-## Mobile app foundation
+## Current foundation
 
-- Expo SDK 58 and React Native.
-- Cinematic intro on each cold app launch, with a skip control.
-- Arabic-first sign-in and account creation screens.
-- Email verification before the first successful sign-in.
+- Cinematic launch intro.
+- Arabic-first sign-in and account creation.
+- Email ownership challenge before account creation; proposed passwords are not stored before verification.
+- Argon2id password hashing and protected account APIs.
 - Secure refresh-token persistence using expo-secure-store.
-- Existing sessions are restored automatically; returning users do not see the login form again.
-- Temporary network failures keep the refresh token and show a retry screen.
+- Refresh rotation, replay detection, and server-side session revocation.
+- Returning users restore their session without being asked to sign in again.
+- New verified users complete profile setup before entering the signed-in area.
 
-## API setup
+## Local setup
 
-Read [apps/api/README.md](apps/api/README.md) for local PostgreSQL, SMTP, migration, and API startup instructions.
+Requirements: Node.js 22.23.2, npm, and Docker Desktop.
 
-## Mobile setup
+1. Run npm install from the repository root.
+2. Copy .env.example to .env and set EXPO_PUBLIC_API_URL.
+3. Configure apps/api/.env using apps/api/.env.example.
+4. Run docker compose up --build -d from the repository root.
+5. Run npm start from the repository root to start Expo.
 
-Requirements: Node.js 22.13+ and npm.
+For a physical phone, use the development computer's LAN IP address instead of localhost in EXPO_PUBLIC_API_URL during development. Production builds require HTTPS.
 
-1. Run `npm install` from the repository root.
-2. Copy `.env.example` to `.env`.
-3. Set `EXPO_PUBLIC_API_URL` to the API origin. For a physical phone, use the development computer's LAN IP address rather than localhost.
-4. Run `npm start`.
+See apps/api/README.md for API setup, auth contracts, migrations, and test coverage. See docs/AUTHENTICATION-FLOW.md for the complete account lifecycle.
 
-## Important status
+## Current scope
 
-The app and API source have been added, and the local authentication flow is wired to the API contract. Actual sign-up requires PostgreSQL and valid SMTP settings. No credentials, secrets, or real user records are stored in this repository.
+The mobile application currently covers launch, registration, email verification, sign-in, session restoration, and profile setup/editing. The social feed, posts, follows, private messaging, notifications, media uploads, and admin tools have not been started.
 
-The public product name and iOS/Android identifiers are temporary and must be finalized before store submission.
+Real SMTP credentials, production API hosting, Android/iOS device testing, password reset, account deletion, multi-factor authentication, shared rate-limit storage, and public legal policies remain required before launch. The public product name and app identifiers are temporary.

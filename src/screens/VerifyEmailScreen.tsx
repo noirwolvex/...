@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -18,7 +18,7 @@ import { colors, radii } from "../theme";
 type Props = {
   email: string;
   onVerify: (code: string) => Promise<void>;
-  onResend: () => Promise<void>;
+  onResend: () => Promise<string>;
   onBack: () => void;
   initialNotice?: string;
 };
@@ -35,6 +35,16 @@ export function VerifyEmailScreen({
   const [resending, setResending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(initialNotice);
+  const [resendCooldown, setResendCooldown] = useState(60);
+  const [resendsUsed, setResendsUsed] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => {
+      setResendCooldown((value) => Math.max(0, value - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   const verify = async () => {
     setError("");
@@ -59,12 +69,14 @@ export function VerifyEmailScreen({
   };
 
   const resend = async () => {
+    if (resendCooldown > 0 || resending || resendsUsed >= 2) return;
     setError("");
     setNotice("");
     setResending(true);
+    setResendCooldown(60);
     try {
-      await onResend();
-      setNotice("تم إرسال طلب رمز جديد. تحقق من بريدك الوارد.");
+      setNotice(await onResend());
+      setResendsUsed((value) => value + 1);
     } catch (resendError) {
       setError(
         resendError instanceof Error
@@ -107,7 +119,7 @@ export function VerifyEmailScreen({
             <Text style={styles.kicker}>خطوة واحدة فقط</Text>
             <Text style={styles.title}>تأكد من بريدك الإلكتروني</Text>
             <Text style={styles.body}>
-              أرسلنا رمزاً مكوّناً من 6 أرقام إلى البريد التالي:
+              أرسلنا طلب التحقق إلى البريد التالي. أدخل الرمز لإكمال إنشاء الحساب:
             </Text>
             <Text style={styles.email}>{email}</Text>
 
@@ -127,7 +139,9 @@ export function VerifyEmailScreen({
                 textContentType="oneTimeCode"
                 accessibilityLabel="رمز التحقق المكوّن من ستة أرقام"
               />
-              <Text style={styles.helper}>صلاحية الرمز 15 دقيقة.</Text>
+              <Text style={styles.helper}>
+                صلاحية الرمز 15 دقيقة. لن يتم إنشاء الحساب أو اعتماد كلمة المرور قبل إثبات ملكية البريد.
+              </Text>
             </View>
 
             {error ? (
@@ -158,16 +172,29 @@ export function VerifyEmailScreen({
                 {busy ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <Text style={styles.buttonText}>تأكيد البريد وإنشاء الجلسة</Text>
+                  <Text style={styles.buttonText}>تأكيد البريد وإنشاء الحساب</Text>
                 )}
               </LinearGradient>
             </Pressable>
 
-            <Pressable onPress={resend} disabled={resending} style={styles.resend}>
+            <Pressable
+              onPress={resend}
+              disabled={resending || resendCooldown > 0 || resendsUsed >= 2}
+              style={styles.resend}
+            >
               {resending ? (
                 <ActivityIndicator color={colors.redDeep} size="small" />
               ) : (
-                <Text style={styles.resendText}>لم يصلك الرمز؟ أعد إرساله</Text>
+                <Text style={[
+                  styles.resendText,
+                  resendCooldown > 0 && styles.resendDisabled
+                ]}>
+                  {resendsUsed >= 2
+                    ? "وصلت إلى الحد الأقصى لإعادة الإرسال خلال هذه الساعة."
+                    : resendCooldown > 0
+                      ? `إعادة إرسال الرمز بعد ${resendCooldown} ثانية`
+                      : "لم يصلك الرمز؟ أعد إرساله"}
+                </Text>
               )}
             </Pressable>
           </View>
@@ -280,8 +307,8 @@ const styles = StyleSheet.create({
   field: { width: "100%", gap: 8 },
   label: {
     color: colors.inkSoft,
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 11,
+    fontWeight: "800",
     textAlign: "right",
     writingDirection: "rtl"
   },
@@ -293,14 +320,15 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: "#FAFBFC",
     color: colors.ink,
-    fontSize: 25,
+    fontSize: 24,
     fontWeight: "800",
     letterSpacing: 9
   },
   helper: {
     color: colors.muted,
     fontSize: 10,
-    textAlign: "right",
+    lineHeight: 18,
+    textAlign: "center",
     writingDirection: "rtl"
   },
   errorBox: {
@@ -309,63 +337,65 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#F2D5D7",
     borderRadius: 12,
-    padding: 10,
-    marginTop: 14
+    padding: 11,
+    marginTop: 16
   },
   errorText: {
     color: colors.danger,
     fontSize: 11,
     lineHeight: 18,
-    textAlign: "right",
+    textAlign: "center",
     writingDirection: "rtl"
   },
   noticeBox: {
     width: "100%",
     backgroundColor: "#EFF7F4",
     borderWidth: 1,
-    borderColor: "#D5E9E1",
+    borderColor: "#D6E9E1",
     borderRadius: 12,
-    padding: 10,
-    marginTop: 14
+    padding: 11,
+    marginTop: 16
   },
   noticeText: {
     color: colors.success,
-    fontSize: 11,
-    lineHeight: 18,
-    textAlign: "right",
+    fontSize: 10,
+    lineHeight: 17,
+    textAlign: "center",
     writingDirection: "rtl"
   },
-  button: { width: "100%", borderRadius: 14, overflow: "hidden", marginTop: 20 },
-  buttonPressed: { opacity: 0.88 },
-  buttonDisabled: { opacity: 0.6 },
+  button: {
+    width: "100%",
+    overflow: "hidden",
+    borderRadius: 14,
+    marginTop: 20
+  },
+  buttonPressed: { opacity: 0.86 },
+  buttonDisabled: { opacity: 0.64 },
   buttonGradient: {
-    minHeight: 51,
+    minHeight: 52,
     alignItems: "center",
     justifyContent: "center"
   },
   buttonText: {
     color: "#FFFFFF",
+    fontSize: 12,
     fontWeight: "800",
-    fontSize: 13,
     writingDirection: "rtl"
   },
-  resend: {
-    minHeight: 42,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 5
-  },
+  resend: { padding: 14, marginTop: 6, minHeight: 44, justifyContent: "center" },
   resendText: {
     color: colors.redDeep,
     fontSize: 11,
     fontWeight: "800",
+    textAlign: "center",
     writingDirection: "rtl"
   },
-  back: { alignSelf: "center", marginTop: 20, padding: 10 },
+  resendDisabled: { color: colors.muted },
+  back: { alignItems: "center", padding: 15, marginTop: 10 },
   backText: {
     color: colors.muted,
-    fontWeight: "700",
     fontSize: 11,
+    fontWeight: "700",
     writingDirection: "rtl"
   }
 });

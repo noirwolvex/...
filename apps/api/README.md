@@ -1,10 +1,10 @@
 # Social Platform API
 
-NestJS API for the Bahrain-first social platform. This milestone implements account registration, email verification, sign-in, refresh-token rotation, sign-out, and database health checks.
+NestJS API for the Bahrain-first social platform. It implements email-challenge registration, email verification, sign-in, refresh-token rotation/reuse detection, immediate session revocation, protected account access, and profile onboarding/editing.
 
 ## Requirements
 
-- Node.js 22.12+ to run NestJS 12; Node.js 22.22.3+ is required by the Nest CLI generator line. Node 22.23.2 satisfies both.
+- Node.js 22.23.2.
 - PostgreSQL 15+.
 - SMTP credentials for delivering verification codes.
 
@@ -14,124 +14,93 @@ From the repository root:
 
 1. Start PostgreSQL:
 
-   ```bash
-   docker compose up -d postgres
-   ```
+       docker compose up -d postgres
 
 2. Create the API environment file:
 
-   ```bash
-   copy apps\api\.env.example apps\api\.env
-   ```
+       copy apps\api\.env.example apps\api\.env
 
-   In `apps/api/.env`, keep the local database URL using port 5433 and replace both secret placeholders with independent random values. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and SMTP_FROM to a real mail provider.
+   Keep the local database URL on port 5433. Replace both secret placeholders with independent random values. Configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and SMTP_FROM.
 
    Generate a secret in Windows CMD with Node:
 
-   ```cmd
-   node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
-   ```
+       node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
 
-   Run it twice: once for JWT_ACCESS_SECRET and once for VERIFICATION_CODE_PEPPER. Never commit the resulting values.
+   Run it twice: once for JWT_ACCESS_SECRET and once for VERIFICATION_CODE_PEPPER. Never commit these values.
 
 3. Install API packages:
 
-   ```cmd
-   cd apps\api
-   npm install
-   ```
+       cd apps\api
+       npm install
 
-4. Apply the initial schema:
+4. Apply every numbered SQL migration:
 
-   ```cmd
-   npm run migrate
-   ```
+       npm run migrate
 
-5. Run the API in development mode:
+5. Start the API:
 
-   ```cmd
-   npm run start:dev
-   ```
+       npm run start:dev
 
-The API listens on port 4000 by default. Health check: `GET http://localhost:4000/v1/health`.
+The API listens on port 4000 by default. Health check: GET http://localhost:4000/v1/health.
 
-## Docker setup
+## Authentication routes
 
-After creating and configuring `apps/api/.env`, run from the repository root:
-
-```bash
-docker compose up --build -d
-```
-
-The API container waits for PostgreSQL, applies the idempotent initial migration, and starts the service.
-
-## Authentication endpoints
-
-All routes are under `/v1/auth`.
+All routes are under /v1/auth.
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/register` | Create an unverified account and email a six-digit code |
-| POST | `/verify-email` | Verify the code and create the first session |
-| POST | `/resend-verification` | Send a fresh code to an unverified account |
-| POST | `/login` | Sign in a verified account |
-| POST | `/refresh` | Rotate the refresh token and return a new access token |
-| POST | `/logout` | Revoke the supplied refresh token |
+| POST | /register | Start an email challenge; does not create a user or save a password |
+| POST | /verify-email | Verify the code and create the account using credentials submitted at verification |
+| POST | /resend-verification | Resend an existing pending challenge after cooldown |
+| POST | /login | Sign in a verified account |
+| POST | /refresh | Rotate a refresh token; detect reuse and revoke the session |
+| POST | /logout | Revoke the supplied session and its access tokens |
 
-### Register request
+Registration intentionally accepts only an email address. The display name, password, and terms consent are submitted with the OTP during verification. The client keeps those proposed values in memory and does not persist them. An account is not created until the email challenge succeeds.
 
-```json
-{
-  "displayName": "Example User",
-  "email": "person@example.com",
-  "password": "at-least-8-characters",
-  "acceptedTerms": true
-}
-```
+The response for registration and resend is deliberately generic to avoid disclosing whether an email belongs to an existing account. Login returns the same error for unknown users, incorrect passwords, and unverified accounts.
 
-Registration returns HTTP 202 with `verificationRequired: true` and the normalized email address. The code expires after 15 minutes and is limited to five attempts.
+## Session security
 
-### Verify email request
+- Passwords are hashed with Argon2id.
+- OTPs are HMAC-SHA-256 digests, expire after 15 minutes, and allow at most five failed attempts.
+- PostgreSQL enforces a 60-second email resend cooldown and a maximum of three verification emails per address per hour.
+- Route-level per-IP limits are applied to login, registration, verification, and resend.
+- Access tokens expire after 15 minutes and include a session ID. Protected endpoints verify both the JWT and the active session row.
+- Refresh tokens are random 256-bit values. PostgreSQL stores only SHA-256 hashes.
+- Each refresh rotates the token and records the consumed hash. Reuse revokes the session.
+- Logout deletes the server-side session, immediately invalidating associated access tokens.
+- The mobile app uses Expo SecureStore for refresh-token persistence and keeps access tokens in memory.
+- The mobile client rejects non-HTTPS API URLs in production builds.
 
-```json
-{
-  "email": "person@example.com",
-  "code": "123456"
-}
-```
+The per-IP limiter currently uses the default in-memory store. A production deployment with multiple API replicas must use a shared store such as Redis.
 
-Successful verification returns `accessToken`, `refreshToken`, and `user`, matching the mobile client contract.
+## Profile routes
 
-### Session response
+All routes require Authorization: Bearer accessToken tied to an active session.
 
-```json
-{
-  "accessToken": "<short-lived JWT>",
-  "refreshToken": "<rotating opaque token>",
-  "user": {
-    "id": "<uuid>",
-    "displayName": "Example User",
-    "email": "person@example.com"
-  }
-}
-```
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /v1/users/me | Read the signed-in user's account and profile |
+| PUT | /v1/users/me/profile | Create or update the signed-in user's profile |
 
-## Security implemented
+## Database migrations
 
-- Argon2id password hashing.
-- Short-lived 15-minute HS256 access tokens.
-- Random 256-bit opaque refresh tokens; only SHA-256 hashes are stored in PostgreSQL.
-- Refresh-token rotation on every successful refresh.
-- Six-digit email verification codes stored as HMAC digests, with 15-minute expiry and five-attempt cap.
-- Parameterized SQL queries and transactional verification/session rotation.
-- Helmet security headers, strict DTO validation, CORS allow-list, and IP-based auth route rate limiting.
-- No credentials or secrets are committed.
+Migration files live in database/migrations and are applied in ascending order:
 
-## Production items still required
+- 001_auth.sql: users, authentication sessions, and legacy email verification codes.
+- 002_user_profiles.sql: unique usernames and user profile/preferences.
+- 003_registration_challenges.sql: email challenges that do not create an account or store a password before mailbox verification.
+- 004_refresh_token_reuse.sql: consumed refresh-token hashes used to detect replay and revoke sessions.
 
-- Replace the in-memory rate-limit store with a shared Redis-backed store before running multiple API replicas.
-- Add email delivery provider monitoring, retry queue, and bounce handling.
-- Add password reset, multi-factor authentication, account deletion, login notifications, device/session management, and audit events.
-- Deploy behind HTTPS and a correctly configured trusted proxy.
-- Add automated integration tests and security review before allowing public sign-ups.
-- Configure mobile `EXPO_PUBLIC_API_URL` to the public HTTPS API address.
+Migrations are idempotent for repeat local or CI execution.
+
+## Validation
+
+The API CI workflow applies migrations twice, runs npm audit, type-checks and builds the API, then runs the PostgreSQL-backed smoke tests. The smoke tests cover registration without premature user/password creation, successful email verification and account creation, Argon2id password persistence and successful login, generic failures for unknown users and incorrect passwords, OTP attempt limits and resend cooldown, safe recovery of legacy unverified accounts, protected profile access and username uniqueness, refresh rotation, refresh-token replay detection, and immediate logout revocation.
+
+CI uses a temporary PostgreSQL database. SMTP delivery and real-device operation must still be verified with real test credentials and devices before release.
+
+## Remaining production requirements
+
+Password reset, account deletion, multi-factor authentication, device/session management UI, shared rate-limit storage, deployment behind HTTPS, real SMTP verification, and production privacy/legal policies remain separate milestones.
