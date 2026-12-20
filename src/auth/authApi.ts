@@ -60,7 +60,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     throw new AuthApiError("استجابة الخادم غير صالحة. حاول مرة أخرى.");
   }
 
-  return payload as T;
+  return payload as unknown as T;
 }
 
 async function postAuthSession(path: string, body: unknown): Promise<AuthSession> {

@@ -92,7 +92,7 @@ export default function App() {
       setSessionStatus("signed-in");
     } catch (error) {
       if (error instanceof AuthApiError && (error.status === 401 || error.status === 403)) {
-        await clearRefreshToken();
+        await clearRefreshToken().catch(() => undefined);
         setAccessToken(null);
         setUser(null);
         setSessionStatus("signed-out");
@@ -131,7 +131,7 @@ export default function App() {
   }, []);
 
   const handleSignOut = useCallback(async () => {
-    const refreshToken = await readRefreshToken();
+    const refreshToken = await readRefreshToken().catch(() => null);
     if (refreshToken) {
       try {
         await revokeSession(refreshToken);
@@ -140,7 +140,7 @@ export default function App() {
       }
     }
 
-    await clearRefreshToken();
+    await clearRefreshToken().catch(() => undefined);
     setAccessToken(null);
     setUser(null);
     setSessionStatus("signed-out");
