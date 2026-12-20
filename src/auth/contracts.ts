@@ -5,6 +5,32 @@ export type AuthUser = {
   avatarUrl?: string | null;
 };
 
+export type UserProfile = {
+  username: string;
+  bio: string;
+  avatarUrl: string | null;
+  countryCode: string;
+  city: string;
+  preferredLanguage: "ar" | "en";
+  accountVisibility: "public" | "private";
+  onboardingCompleted: boolean;
+};
+
+export type CurrentAccountResponse = {
+  user: AuthUser;
+  profile: UserProfile | null;
+};
+
+export type SaveProfileInput = {
+  username: string;
+  displayName: string;
+  bio: string;
+  countryCode: string;
+  city: string;
+  preferredLanguage: "ar" | "en";
+  accountVisibility: "public" | "private";
+};
+
 export type AuthSession = {
   accessToken: string;
   refreshToken: string;

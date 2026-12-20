@@ -4,15 +4,26 @@ import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { BrandMark } from "../components/BrandMark";
-import type { AuthUser } from "../auth/contracts";
+import type { AuthUser, UserProfile } from "../auth/contracts";
 import { colors, radii } from "../theme";
 
 type Props = {
   user: AuthUser;
+  profile: UserProfile;
+  onEditProfile: () => void;
   onSignOut: () => void;
 };
 
-export function HomeScreen({ user, onSignOut }: Props) {
+const countryNames: Record<string, string> = {
+  BH: "البحرين",
+  SA: "السعودية",
+  KW: "الكويت",
+  AE: "الإمارات",
+  QA: "قطر",
+  OM: "عُمان"
+};
+
+export function HomeScreen({ user, profile, onEditProfile, onSignOut }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <StatusBar style="dark" />
@@ -36,19 +47,39 @@ export function HomeScreen({ user, onSignOut }: Props) {
           </View>
           <Text style={styles.kicker}>أهلاً بك في مجتمعك</Text>
           <Text style={styles.title}>مرحباً، {user.displayName}</Text>
-          <Text style={styles.body}>
-            تم تسجيل دخولك بنجاح. هذه مساحة البداية؛ سنبني فيها موجز المحتوى والمجتمعات وبقية التجربة خطوة بخطوة.
-          </Text>
+          <Text style={styles.username}>@{profile.username}</Text>
+          {profile.bio ? <Text style={styles.body}>{profile.bio}</Text> : null}
+          <View style={styles.locationRow}>
+            <Text style={styles.locationText}>
+              {profile.city ? `${profile.city}، ` : ""}{countryNames[profile.countryCode] ?? profile.countryCode}
+            </Text>
+            <Text style={styles.locationPin}>⌖</Text>
+          </View>
           <View style={styles.statusPill}>
             <View style={styles.statusDot} />
             <Text style={styles.statusText}>الجلسة محفوظة على هذا الجهاز</Text>
           </View>
         </View>
 
+        <Pressable
+          onPress={onEditProfile}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.profileButton, pressed && styles.profileButtonPressed]}
+        >
+          <View style={styles.profileButtonIcon}>
+            <Text style={styles.profileButtonIconText}>✎</Text>
+          </View>
+          <View style={styles.profileButtonCopy}>
+            <Text style={styles.profileButtonTitle}>ملفي الشخصي</Text>
+            <Text style={styles.profileButtonHint}>تعديل الاسم والنبذة والخصوصية واللغة</Text>
+          </View>
+          <Text style={styles.chevron}>‹</Text>
+        </Pressable>
+
         <View style={styles.note}>
           <Text style={styles.noteTitle}>من البحرين، إلى الخليج.</Text>
           <Text style={styles.noteBody}>
-            الواجهة الرئيسية الحالية نقطة تأسيسية وليست موجز المنصة النهائي.
+            ملفك جاهز. ستكون هذه المساحة أساس الموجز والمجتمعات والتواصل.
           </Text>
         </View>
       </View>
@@ -77,7 +108,7 @@ const styles = StyleSheet.create({
   main: {
     flex: 1,
     justifyContent: "center",
-    gap: 16
+    gap: 14
   },
   welcomeCard: {
     backgroundColor: "#FFFFFF",
@@ -94,7 +125,7 @@ const styles = StyleSheet.create({
   accentRow: {
     flexDirection: "row",
     gap: 6,
-    marginBottom: 26
+    marginBottom: 24
   },
   accent: {
     width: 25,
@@ -115,6 +146,13 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     textAlign: "right",
     writingDirection: "rtl",
+    marginBottom: 4
+  },
+  username: {
+    color: colors.babyBlueDeep,
+    fontSize: 13,
+    fontWeight: "800",
+    textAlign: "right",
     marginBottom: 12
   },
   body: {
@@ -124,8 +162,24 @@ const styles = StyleSheet.create({
     textAlign: "right",
     writingDirection: "rtl"
   },
+  locationRow: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 14
+  },
+  locationText: {
+    color: colors.inkSoft,
+    fontSize: 11,
+    fontWeight: "700"
+  },
+  locationPin: {
+    color: colors.gold,
+    fontSize: 17,
+    fontWeight: "900"
+  },
   statusPill: {
-    marginTop: 24,
+    marginTop: 20,
     alignSelf: "flex-end",
     flexDirection: "row-reverse",
     alignItems: "center",
@@ -146,6 +200,53 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 10,
     writingDirection: "rtl"
+  },
+  profileButton: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 17,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: colors.line,
+    gap: 11
+  },
+  profileButtonPressed: {
+    opacity: 0.82
+  },
+  profileButtonIcon: {
+    width: 39,
+    height: 39,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(200,169,107,0.18)"
+  },
+  profileButtonIconText: {
+    color: colors.redDeep,
+    fontSize: 19,
+    fontWeight: "800"
+  },
+  profileButtonCopy: {
+    flex: 1,
+    gap: 4
+  },
+  profileButtonTitle: {
+    color: colors.ink,
+    fontSize: 12,
+    fontWeight: "800",
+    textAlign: "right",
+    writingDirection: "rtl"
+  },
+  profileButtonHint: {
+    color: colors.muted,
+    fontSize: 9,
+    textAlign: "right",
+    writingDirection: "rtl"
+  },
+  chevron: {
+    color: colors.muted,
+    fontSize: 22
   },
   note: {
     backgroundColor: "rgba(184,217,236,0.27)",

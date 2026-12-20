@@ -1,6 +1,8 @@
 import type {
   AuthSession,
+  CurrentAccountResponse,
   RegistrationPending,
+  SaveProfileInput,
   SignInInput,
   SignUpInput
 } from "./contracts";
@@ -25,22 +27,28 @@ type ApiErrorBody = {
   code?: unknown;
 };
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+async function send<T>(
+  path: string,
+  method: "POST" | "GET" | "PUT",
+  body?: unknown,
+  accessToken?: string
+): Promise<T> {
   if (!API_BASE_URL) {
     throw new AuthApiError(
-      "خادم الحسابات غير مربوط بعد. أضف عنوان API في ملف البيئة بعد تجهيز الخادم."
+      "خادم الحسابات غير مربوط بعد. أضف عنوان API في ملف البيئة."
     );
   }
 
   let response: Response;
   try {
     response = await fetch(API_BASE_URL + path, {
-      method: "POST",
+      method,
       headers: {
         Accept: "application/json",
-        "Content-Type": "application/json"
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
       },
-      body: JSON.stringify(body)
+      ...(body === undefined ? {} : { body: JSON.stringify(body) })
     });
   } catch {
     throw new AuthApiError("تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم حاول مجدداً.");
@@ -73,7 +81,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 async function postAuthSession(path: string, body: unknown): Promise<AuthSession> {
-  const session = await post<Partial<AuthSession>>(path, body);
+  const session = await send<Partial<AuthSession>>(path, "POST", body);
   if (
     typeof session.accessToken !== "string" ||
     session.accessToken.length < 16 ||
@@ -95,7 +103,7 @@ export function signIn(input: SignInInput): Promise<AuthSession> {
 }
 
 export function signUp(input: SignUpInput): Promise<RegistrationPending> {
-  return post<RegistrationPending>("/v1/auth/register", input);
+  return send<RegistrationPending>("/v1/auth/register", "POST", input);
 }
 
 export function verifyEmail(email: string, code: string): Promise<AuthSession> {
@@ -103,7 +111,7 @@ export function verifyEmail(email: string, code: string): Promise<AuthSession> {
 }
 
 export function resendVerification(email: string): Promise<{ message: string }> {
-  return post<{ message: string }>("/v1/auth/resend-verification", { email });
+  return send<{ message: string }>("/v1/auth/resend-verification", "POST", { email });
 }
 
 export function refreshSession(refreshToken: string): Promise<AuthSession> {
@@ -111,5 +119,21 @@ export function refreshSession(refreshToken: string): Promise<AuthSession> {
 }
 
 export async function revokeSession(refreshToken: string): Promise<void> {
-  await post<{ success: boolean }>("/v1/auth/logout", { refreshToken });
+  await send<{ success: boolean }>("/v1/auth/logout", "POST", { refreshToken });
+}
+
+export function getCurrentAccount(accessToken: string): Promise<CurrentAccountResponse> {
+  return send<CurrentAccountResponse>("/v1/users/me", "GET", undefined, accessToken);
+}
+
+export function saveCurrentProfile(
+  accessToken: string,
+  input: SaveProfileInput
+): Promise<CurrentAccountResponse> {
+  return send<CurrentAccountResponse>(
+    "/v1/users/me/profile",
+    "PUT",
+    input,
+    accessToken
+  );
 }

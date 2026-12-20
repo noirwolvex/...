@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { DatabaseModule } from "./database/database.module";
 import { AuthModule } from "./auth/auth.module";
+import { UsersModule } from "./users/users.module";
 import { HealthController } from "./health.controller";
 
 function validateEnvironment(config: Record<string, unknown>): Record<string, unknown> {
@@ -30,7 +31,8 @@ function validateEnvironment(config: Record<string, unknown>): Record<string, un
       validate: validateEnvironment
     }),
     DatabaseModule,
-    AuthModule
+    AuthModule,
+    UsersModule
   ],
   controllers: [HealthController]
 })

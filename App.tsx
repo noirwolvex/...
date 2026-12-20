@@ -10,17 +10,26 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthScreen, type AuthFormValues } from "./src/screens/AuthScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { IntroScreen } from "./src/screens/IntroScreen";
+import { ProfileScreen } from "./src/screens/ProfileScreen";
 import { VerifyEmailScreen } from "./src/screens/VerifyEmailScreen";
 import {
   AuthApiError,
+  getCurrentAccount,
   refreshSession,
   resendVerification,
   revokeSession,
+  saveCurrentProfile,
   signIn,
   signUp,
   verifyEmail
 } from "./src/auth/authApi";
-import type { AuthUser } from "./src/auth/contracts";
+import type {
+  AuthSession,
+  CurrentAccountResponse,
+  AuthUser,
+  SaveProfileInput,
+  UserProfile
+} from "./src/auth/contracts";
 import {
   clearRefreshToken,
   readRefreshToken,
@@ -70,12 +79,30 @@ function SessionUnavailable({
 export default function App() {
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>("checking");
   const [user, setUser] = useState<AuthUser | null>(null);
-  // Access tokens are kept in memory only; only the rotating refresh token is persisted.
-  const [, setAccessToken] = useState<string | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const [introFinished, setIntroFinished] = useState(false);
   const [restoreError, setRestoreError] = useState("");
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [verificationNotice, setVerificationNotice] = useState("");
+  const [editingProfile, setEditingProfile] = useState(false);
+
+  const establishSession = useCallback(async (session: AuthSession) => {
+    await saveRefreshToken(session.refreshToken);
+    setAccessToken(session.accessToken);
+
+    try {
+      const account = await getCurrentAccount(session.accessToken);
+      setUser(account.user);
+      setProfile(account.profile);
+      setEditingProfile(false);
+      setSessionStatus("signed-in");
+      setRestoreError("");
+    } catch (error) {
+      setRestoreError(errorMessage(error));
+      setSessionStatus("unavailable");
+    }
+  }, []);
 
   const restoreExistingSession = useCallback(async () => {
     setSessionStatus("checking");
@@ -85,31 +112,28 @@ export default function App() {
       const storedRefreshToken = await readRefreshToken();
       if (!storedRefreshToken) {
         setUser(null);
+        setProfile(null);
         setAccessToken(null);
         setSessionStatus("signed-out");
         return;
       }
 
       const session = await refreshSession(storedRefreshToken);
-      await saveRefreshToken(session.refreshToken);
-      setAccessToken(session.accessToken);
-      setUser(session.user);
-      setSessionStatus("signed-in");
+      await establishSession(session);
     } catch (error) {
       if (error instanceof AuthApiError && (error.status === 401 || error.status === 403)) {
         await clearRefreshToken().catch(() => undefined);
         setAccessToken(null);
         setUser(null);
+        setProfile(null);
         setSessionStatus("signed-out");
         return;
       }
 
-      // Keep the refresh token when the server is unreachable.
-      // A temporary network problem must not force a user to sign in again.
       setRestoreError(errorMessage(error));
       setSessionStatus("unavailable");
     }
-  }, []);
+  }, [establishSession]);
 
   useEffect(() => {
     void restoreExistingSession();
@@ -137,33 +161,26 @@ export default function App() {
         email: values.email,
         password: values.password
       });
-      await saveRefreshToken(session.refreshToken);
-      setAccessToken(session.accessToken);
-      setUser(session.user);
-      setPendingEmail(null);
-      setSessionStatus("signed-in");
+      await establishSession(session);
     } catch (error) {
       if (error instanceof AuthApiError && error.code === "EMAIL_NOT_VERIFIED") {
-        setVerificationNotice("يجب تأكيد بريدك الإلكتروني قبل تسجيل الدخول. أعد إرسال الرمز إن لزم.");
+        setVerificationNotice("يجب تأكيد بريدك الإلكتروني أولاً. أعد إرسال الرمز إن لزم.");
         setPendingEmail(values.email);
         return;
       }
       throw error;
     }
-  }, []);
+  }, [establishSession]);
 
   const handleVerifyEmail = useCallback(async (code: string) => {
     if (!pendingEmail) {
       throw new Error("لم يتم العثور على البريد الإلكتروني المطلوب تأكيده.");
     }
     const session = await verifyEmail(pendingEmail, code);
-    await saveRefreshToken(session.refreshToken);
-    setAccessToken(session.accessToken);
-    setUser(session.user);
+    await establishSession(session);
     setPendingEmail(null);
     setVerificationNotice("");
-    setSessionStatus("signed-in");
-  }, [pendingEmail]);
+  }, [establishSession, pendingEmail]);
 
   const handleResendVerification = useCallback(async () => {
     if (!pendingEmail) {
@@ -172,6 +189,37 @@ export default function App() {
     const result = await resendVerification(pendingEmail);
     setVerificationNotice(result.message);
   }, [pendingEmail]);
+
+  const handleSaveProfile = useCallback(async (input: SaveProfileInput) => {
+    let token = accessToken;
+    if (!token) {
+      throw new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+    }
+
+    let account: CurrentAccountResponse;
+    try {
+      account = await saveCurrentProfile(token, input);
+    } catch (error) {
+      if (!(error instanceof AuthApiError) || error.status !== 401) {
+        throw error;
+      }
+
+      const storedRefreshToken = await readRefreshToken();
+      if (!storedRefreshToken) {
+        throw new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
+      }
+
+      const refreshed = await refreshSession(storedRefreshToken);
+      await saveRefreshToken(refreshed.refreshToken);
+      token = refreshed.accessToken;
+      setAccessToken(token);
+      account = await saveCurrentProfile(token, input);
+    }
+
+    setUser(account.user);
+    setProfile(account.profile);
+    setEditingProfile(false);
+  }, [accessToken]);
 
   const handleSignOut = useCallback(async () => {
     const refreshToken = await readRefreshToken().catch(() => null);
@@ -186,10 +234,13 @@ export default function App() {
     await clearRefreshToken().catch(() => undefined);
     setAccessToken(null);
     setUser(null);
+    setProfile(null);
+    setEditingProfile(false);
     setSessionStatus("signed-out");
   }, []);
 
   const showingIntro = !introFinished || sessionStatus === "checking";
+  const needsProfileSetup = !profile || !profile.onboardingCompleted;
 
   return (
     <>
@@ -215,8 +266,22 @@ export default function App() {
             setVerificationNotice("");
           }}
         />
-      ) : sessionStatus === "signed-in" && user ? (
-        <HomeScreen user={user} onSignOut={() => void handleSignOut()} />
+      ) : sessionStatus === "signed-in" && user && (needsProfileSetup || editingProfile) ? (
+        <ProfileScreen
+          key={needsProfileSetup ? "profile-setup" : "profile-edit"}
+          initialDisplayName={user.displayName}
+          initialProfile={profile}
+          mode={needsProfileSetup ? "setup" : "edit"}
+          onSave={handleSaveProfile}
+          onCancel={needsProfileSetup ? undefined : () => setEditingProfile(false)}
+        />
+      ) : sessionStatus === "signed-in" && user && profile ? (
+        <HomeScreen
+          user={user}
+          profile={profile}
+          onEditProfile={() => setEditingProfile(true)}
+          onSignOut={() => void handleSignOut()}
+        />
       ) : (
         <AuthScreen onSubmit={handleAuthentication} />
       )}
