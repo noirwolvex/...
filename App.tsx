@@ -38,6 +38,11 @@ import {
 import { colors } from "./src/theme";
 
 type SessionStatus = "checking" | "signed-out" | "signed-in" | "unavailable";
+type PendingRegistration = {
+  email: string;
+  displayName: string;
+  password: string;
+};
 
 function errorMessage(error: unknown): string {
   return error instanceof Error
@@ -83,12 +88,18 @@ export default function App() {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [introFinished, setIntroFinished] = useState(false);
   const [restoreError, setRestoreError] = useState("");
-  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [pendingRegistration, setPendingRegistration] = useState<PendingRegistration | null>(null);
   const [verificationNotice, setVerificationNotice] = useState("");
   const [editingProfile, setEditingProfile] = useState(false);
 
   const establishSession = useCallback(async (session: AuthSession) => {
-    await saveRefreshToken(session.refreshToken);
+    try {
+      await saveRefreshToken(session.refreshToken);
+    } catch {
+      await revokeSession(session.refreshToken).catch(() => undefined);
+      await clearRefreshToken().catch(() => undefined);
+      throw new Error("تعذر حفظ جلسة الدخول على هذا الجهاز. حاول تسجيل الدخول مرة أخرى.");
+    }
     setAccessToken(session.accessToken);
 
     try {
@@ -141,54 +152,48 @@ export default function App() {
 
   const handleAuthentication = useCallback(async (values: AuthFormValues) => {
     if (values.mode === "sign-up") {
-      const registration = await signUp({
-        displayName: values.displayName ?? "",
-        email: values.email,
-        password: values.password,
-        acceptedTerms: true
+      const registration = await signUp({ email: values.email });
+      setVerificationNotice(registration.message);
+      setPendingRegistration({
+        email: values.email.trim().toLowerCase(),
+        displayName: values.displayName?.trim() ?? "",
+        password: values.password
       });
-      setVerificationNotice(
-        registration.emailSent === false
-          ? "تم حفظ طلب الحساب، لكن تعذر إرسال رسالة التحقق. استخدم إعادة الإرسال بعد ضبط خدمة البريد."
-          : registration.message
-      );
-      setPendingEmail(registration.email);
       return;
     }
 
-    try {
-      const session = await signIn({
-        email: values.email,
-        password: values.password
-      });
-      await establishSession(session);
-    } catch (error) {
-      if (error instanceof AuthApiError && error.code === "EMAIL_NOT_VERIFIED") {
-        setVerificationNotice("يجب تأكيد بريدك الإلكتروني أولاً. أعد إرسال الرمز إن لزم.");
-        setPendingEmail(values.email);
-        return;
-      }
-      throw error;
-    }
+    const session = await signIn({
+      email: values.email,
+      password: values.password
+    });
+    await establishSession(session);
   }, [establishSession]);
 
   const handleVerifyEmail = useCallback(async (code: string) => {
-    if (!pendingEmail) {
-      throw new Error("لم يتم العثور على البريد الإلكتروني المطلوب تأكيده.");
+    if (!pendingRegistration) {
+      throw new Error("انتهت خطوة التسجيل. أعد إدخال بيانات حسابك.");
     }
-    const session = await verifyEmail(pendingEmail, code);
-    await establishSession(session);
-    setPendingEmail(null);
+
+    const session = await verifyEmail({
+      email: pendingRegistration.email,
+      code,
+      displayName: pendingRegistration.displayName,
+      password: pendingRegistration.password,
+      acceptedTerms: true
+    });
+
+    setPendingRegistration(null);
     setVerificationNotice("");
-  }, [establishSession, pendingEmail]);
+    await establishSession(session);
+  }, [establishSession, pendingRegistration]);
 
   const handleResendVerification = useCallback(async () => {
-    if (!pendingEmail) {
-      throw new Error("لم يتم العثور على البريد الإلكتروني المطلوب.");
+    if (!pendingRegistration) {
+      throw new Error("انتهت خطوة التسجيل. أعد إدخال بيانات حسابك.");
     }
-    const result = await resendVerification(pendingEmail);
-    setVerificationNotice(result.message);
-  }, [pendingEmail]);
+    const result = await resendVerification(pendingRegistration.email);
+    return result.message;
+  }, [pendingRegistration]);
 
   const handleSaveProfile = useCallback(async (input: SaveProfileInput) => {
     let token = accessToken;
@@ -209,8 +214,33 @@ export default function App() {
         throw new Error("انتهت جلسة الدخول. سجّل الدخول مجدداً.");
       }
 
-      const refreshed = await refreshSession(storedRefreshToken);
-      await saveRefreshToken(refreshed.refreshToken);
+      let refreshed: AuthSession;
+      try {
+        refreshed = await refreshSession(storedRefreshToken);
+      } catch (refreshError) {
+        if (refreshError instanceof AuthApiError && (refreshError.status === 401 || refreshError.status === 403)) {
+          await clearRefreshToken().catch(() => undefined);
+          setAccessToken(null);
+          setUser(null);
+          setProfile(null);
+          setEditingProfile(false);
+          setSessionStatus("signed-out");
+        }
+        throw refreshError;
+      }
+
+      try {
+        await saveRefreshToken(refreshed.refreshToken);
+      } catch {
+        await revokeSession(refreshed.refreshToken).catch(() => undefined);
+        await clearRefreshToken().catch(() => undefined);
+        setAccessToken(null);
+        setUser(null);
+        setProfile(null);
+        setEditingProfile(false);
+        setSessionStatus("signed-out");
+        throw new Error("تعذر حفظ جلسة الدخول. سجّل الدخول مجدداً.");
+      }
       token = refreshed.accessToken;
       setAccessToken(token);
       account = await saveCurrentProfile(token, input);
@@ -255,14 +285,14 @@ export default function App() {
           message={restoreError}
           onRetry={() => void restoreExistingSession()}
         />
-      ) : pendingEmail ? (
+      ) : pendingRegistration ? (
         <VerifyEmailScreen
-          email={pendingEmail}
+          email={pendingRegistration.email}
           initialNotice={verificationNotice}
           onVerify={handleVerifyEmail}
           onResend={handleResendVerification}
           onBack={() => {
-            setPendingEmail(null);
+            setPendingRegistration(null);
             setVerificationNotice("");
           }}
         />

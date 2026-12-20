@@ -1,18 +1,11 @@
-import { Equals, IsEmail, IsString, Length, MaxLength } from "class-validator";
+import { IsEmail, MaxLength } from "class-validator";
 
+/**
+ * Starts an email-ownership challenge only.
+ * Credentials are accepted by VerifyEmailDto after the user has the code.
+ */
 export class RegisterDto {
-  @IsString()
-  @Length(2, 40)
-  displayName!: string;
-
   @IsEmail()
   @MaxLength(254)
   email!: string;
-
-  @IsString()
-  @Length(8, 128)
-  password!: string;
-
-  @Equals(true)
-  acceptedTerms!: true;
 }

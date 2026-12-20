@@ -4,7 +4,8 @@ import type {
   RegistrationPending,
   SaveProfileInput,
   SignInInput,
-  SignUpInput
+  SignUpInput,
+  VerifyEmailInput
 } from "./contracts";
 
 const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
@@ -27,17 +28,27 @@ type ApiErrorBody = {
   code?: unknown;
 };
 
+function validateApiConfiguration(): void {
+  if (!API_BASE_URL) {
+    throw new AuthApiError(
+      "خادم الحسابات غير مربوط بعد. أضف عنوان API في ملف البيئة."
+    );
+  }
+
+  // Permit local HTTP during development, but never send account credentials
+  // over clear-text HTTP in a production build.
+  if (process.env.NODE_ENV === "production" && !API_BASE_URL.startsWith("https://")) {
+    throw new AuthApiError("يجب استخدام عنوان HTTPS آمن لخادم الحسابات.");
+  }
+}
+
 async function send<T>(
   path: string,
   method: "POST" | "GET" | "PUT",
   body?: unknown,
   accessToken?: string
 ): Promise<T> {
-  if (!API_BASE_URL) {
-    throw new AuthApiError(
-      "خادم الحسابات غير مربوط بعد. أضف عنوان API في ملف البيئة."
-    );
-  }
+  validateApiConfiguration();
 
   let response: Response;
   try {
@@ -80,13 +91,16 @@ async function send<T>(
   return payload as unknown as T;
 }
 
-async function postAuthSession(path: string, body: unknown): Promise<AuthSession> {
+async function postAuthSession(
+  path: string,
+  body: unknown
+): Promise<AuthSession> {
   const session = await send<Partial<AuthSession>>(path, "POST", body);
   if (
     typeof session.accessToken !== "string" ||
     session.accessToken.length < 16 ||
     typeof session.refreshToken !== "string" ||
-    session.refreshToken.length < 16 ||
+    session.refreshToken.length < 32 ||
     !session.user ||
     typeof session.user.id !== "string" ||
     typeof session.user.displayName !== "string" ||
@@ -106,16 +120,32 @@ export function signUp(input: SignUpInput): Promise<RegistrationPending> {
   return send<RegistrationPending>("/v1/auth/register", "POST", input);
 }
 
-export function verifyEmail(email: string, code: string): Promise<AuthSession> {
-  return postAuthSession("/v1/auth/verify-email", { email, code });
+export function verifyEmail(input: VerifyEmailInput): Promise<AuthSession> {
+  return postAuthSession("/v1/auth/verify-email", input);
 }
 
 export function resendVerification(email: string): Promise<{ message: string }> {
   return send<{ message: string }>("/v1/auth/resend-verification", "POST", { email });
 }
 
+let refreshInFlight: { token: string; promise: Promise<AuthSession> } | null = null;
+
 export function refreshSession(refreshToken: string): Promise<AuthSession> {
-  return postAuthSession("/v1/auth/refresh", { refreshToken });
+  if (refreshInFlight?.token === refreshToken) {
+    return refreshInFlight.promise;
+  }
+
+  const entry: { token: string; promise: Promise<AuthSession> } = {
+    token: refreshToken,
+    promise: postAuthSession("/v1/auth/refresh", { refreshToken })
+  };
+  entry.promise = entry.promise.finally(() => {
+    if (refreshInFlight === entry) {
+      refreshInFlight = null;
+    }
+  });
+  refreshInFlight = entry;
+  return entry.promise;
 }
 
 export async function revokeSession(refreshToken: string): Promise<void> {

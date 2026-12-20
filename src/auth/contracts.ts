@@ -40,7 +40,6 @@ export type AuthSession = {
 export type RegistrationPending = {
   verificationRequired: true;
   email: string;
-  emailSent?: boolean;
   message: string;
 };
 
@@ -49,9 +48,17 @@ export type SignInInput = {
   password: string;
 };
 
+/** Registration sends only the mailbox address. Credentials stay on-device
+ * until the user submits the one-time code to complete verification.
+ */
 export type SignUpInput = {
-  displayName: string;
   email: string;
+};
+
+export type VerifyEmailInput = {
+  email: string;
+  code: string;
+  displayName: string;
   password: string;
   acceptedTerms: true;
 };

@@ -1,6 +1,6 @@
 # Social Platform API
 
-NestJS API for the Bahrain-first social platform. It currently implements account registration, email verification, sign-in, refresh-token rotation, sign-out, protected account access, and profile onboarding/editing.
+NestJS API for the Bahrain-first social platform. It implements email-challenge registration, email verification, sign-in, refresh-token rotation/reuse detection, immediate session revocation, protected account access, and profile onboarding/editing.
 
 ## Requirements
 
@@ -14,144 +14,93 @@ From the repository root:
 
 1. Start PostgreSQL:
 
-   ```cmd
-   docker compose up -d postgres
-   ```
+       docker compose up -d postgres
 
 2. Create the API environment file:
 
-   ```cmd
-   copy apps\api\.env.example apps\api\.env
-   ```
+       copy apps\api\.env.example apps\api\.env
 
    Keep the local database URL on port 5433. Replace both secret placeholders with independent random values. Configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and SMTP_FROM.
 
    Generate a secret in Windows CMD with Node:
 
-   ```cmd
-   node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
-   ```
+       node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
 
    Run it twice: once for JWT_ACCESS_SECRET and once for VERIFICATION_CODE_PEPPER. Never commit these values.
 
 3. Install API packages:
 
-   ```cmd
-   cd apps\api
-   npm install
-   ```
+       cd apps\api
+       npm install
 
 4. Apply every numbered SQL migration:
 
-   ```cmd
-   npm run migrate
-   ```
+       npm run migrate
 
 5. Start the API:
 
-   ```cmd
-   npm run start:dev
-   ```
+       npm run start:dev
 
-The API listens on port 4000 by default. Health check: `GET http://localhost:4000/v1/health`.
-
-## Docker setup
-
-After configuring `apps/api/.env`, run from the repository root:
-
-```cmd
-docker compose up --build -d
-```
-
-The API container waits for PostgreSQL, applies every numbered migration, and starts the service.
+The API listens on port 4000 by default. Health check: GET http://localhost:4000/v1/health.
 
 ## Authentication routes
 
-All routes are under `/v1/auth`.
+All routes are under /v1/auth.
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/register` | Create an unverified account and email a six-digit code |
-| POST | `/verify-email` | Verify the code and create the first session |
-| POST | `/resend-verification` | Send a fresh code |
-| POST | `/login` | Sign in a verified account |
-| POST | `/refresh` | Rotate the refresh token |
-| POST | `/logout` | Revoke the supplied refresh token |
+| POST | /register | Start an email challenge; does not create a user or save a password |
+| POST | /verify-email | Verify the code and create the account using credentials submitted at verification |
+| POST | /resend-verification | Resend an existing pending challenge after cooldown |
+| POST | /login | Sign in a verified account |
+| POST | /refresh | Rotate a refresh token; detect reuse and revoke the session |
+| POST | /logout | Revoke the supplied session and its access tokens |
+
+Registration intentionally accepts only an email address. The display name, password, and terms consent are submitted with the OTP during verification. The client keeps those proposed values in memory and does not persist them. An account is not created until the email challenge succeeds.
+
+The response for registration and resend is deliberately generic to avoid disclosing whether an email belongs to an existing account. Login returns the same error for unknown users, incorrect passwords, and unverified accounts.
+
+## Session security
+
+- Passwords are hashed with Argon2id.
+- OTPs are HMAC-SHA-256 digests, expire after 15 minutes, and allow at most five failed attempts.
+- PostgreSQL enforces a 60-second email resend cooldown and a maximum of three verification emails per address per hour.
+- Route-level per-IP limits are applied to login, registration, verification, and resend.
+- Access tokens expire after 15 minutes and include a session ID. Protected endpoints verify both the JWT and the active session row.
+- Refresh tokens are random 256-bit values. PostgreSQL stores only SHA-256 hashes.
+- Each refresh rotates the token and records the consumed hash. Reuse revokes the session.
+- Logout deletes the server-side session, immediately invalidating associated access tokens.
+- The mobile app uses Expo SecureStore for refresh-token persistence and keeps access tokens in memory.
+- The mobile client rejects non-HTTPS API URLs in production builds.
+
+The per-IP limiter currently uses the default in-memory store. A production deployment with multiple API replicas must use a shared store such as Redis.
 
 ## Profile routes
 
-All routes require `Authorization: Bearer <accessToken>`.
+All routes require Authorization: Bearer accessToken tied to an active session.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/v1/users/me` | Read the signed-in user's account and profile |
-| PUT | `/v1/users/me/profile` | Create or update the signed-in user's profile |
-
-### Save profile request
-
-```json
-{
-  "username": "example_user",
-  "displayName": "Example User",
-  "bio": "A short introduction.",
-  "countryCode": "BH",
-  "city": "Muharraq",
-  "preferredLanguage": "ar",
-  "accountVisibility": "public"
-}
-```
-
-Username values are stored in lowercase and must contain 3–24 ASCII letters, digits, or underscores. A case-insensitive unique index prevents duplicate usernames. The API validates the country code, language, and visibility values and trims user-entered display text.
-
-### Current account response
-
-```json
-{
-  "user": {
-    "id": "<uuid>",
-    "displayName": "Example User",
-    "email": "person@example.com"
-  },
-  "profile": {
-    "username": "example_user",
-    "bio": "A short introduction.",
-    "avatarUrl": null,
-    "countryCode": "BH",
-    "city": "Muharraq",
-    "preferredLanguage": "ar",
-    "accountVisibility": "public",
-    "onboardingCompleted": true
-  }
-}
-```
-
-A newly verified user receives `profile: null` until onboarding is completed. The mobile app routes the user to profile setup before showing the signed-in home screen.
+| GET | /v1/users/me | Read the signed-in user's account and profile |
+| PUT | /v1/users/me/profile | Create or update the signed-in user's profile |
 
 ## Database migrations
 
-Migration files live in `database/migrations`. The migration runner applies all numbered SQL files in ascending order and each file is wrapped in its own transaction.
+Migration files live in database/migrations and are applied in ascending order:
 
-- `001_auth.sql`: users, authentication sessions, and email verification codes.
-- `002_user_profiles.sql`: unique usernames and user profile/preferences.
+- 001_auth.sql: users, authentication sessions, and legacy email verification codes.
+- 002_user_profiles.sql: unique usernames and user profile/preferences.
+- 003_registration_challenges.sql: email challenges that do not create an account or store a password before mailbox verification.
+- 004_refresh_token_reuse.sql: consumed refresh-token hashes used to detect replay and revoke sessions.
 
-Both migrations are idempotent for repeat local or CI execution.
+Migrations are idempotent for repeat local or CI execution.
 
-## Security implemented
+## Validation
 
-- Argon2id password hashing.
-- Short-lived 15-minute HS256 access tokens.
-- JWT signature, issuer, audience, algorithm, expiry, subject and required-claim checks on profile routes.
-- Random 256-bit refresh tokens; only SHA-256 hashes are stored.
-- Refresh-token rotation on each successful refresh.
-- Email verification codes stored as HMAC digests, with a 15-minute expiry and five-attempt limit.
-- Parameterized SQL and transactional profile writes.
-- Strict DTO validation, Helmet, CORS allow-list, and authentication route rate limiting.
-- No credentials or production secrets are committed.
+The API CI workflow applies migrations twice, runs npm audit, type-checks and builds the API, then runs the PostgreSQL-backed smoke tests. The smoke tests cover registration without premature user/password creation, successful email verification and account creation, Argon2id password persistence and successful login, generic failures for unknown users and incorrect passwords, OTP attempt limits and resend cooldown, safe recovery of legacy unverified accounts, protected profile access and username uniqueness, refresh rotation, refresh-token replay detection, and immediate logout revocation.
 
-## Scope and remaining work
+CI uses a temporary PostgreSQL database. SMTP delivery and real-device operation must still be verified with real test credentials and devices before release.
 
-- Profile image upload is not connected yet. The UI includes a designed avatar placeholder.
-- Public profile lookup, follow requests, and enforcement of private-profile visibility in feeds are not implemented yet; the visibility preference is saved for the upcoming social graph/feed layer.
-- Password reset, multi-factor authentication, account deletion, session/device management, audit events, and a shared Redis rate-limit store remain to be implemented before public launch.
-- Deploy behind HTTPS and a correctly configured trusted proxy.
-- Configure mobile `EXPO_PUBLIC_API_URL` to the public HTTPS API address.
+## Remaining production requirements
+
+Password reset, account deletion, multi-factor authentication, device/session management UI, shared rate-limit storage, deployment behind HTTPS, real SMTP verification, and production privacy/legal policies remain separate milestones.
