@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     color: "rgba(241,221,168,0.70)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 8,
     fontWeight: "800",
     letterSpacing: 1.6
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
   },
   emblemLetters: {
     color: luxury.goldPale,
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinExtraBold,
     fontSize: 42,
     fontWeight: "800",
     letterSpacing: 9,
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
   },
   emblemCaption: {
     color: "rgba(241,221,168,0.50)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 6,
     fontWeight: "800",
     letterSpacing: 2.1
@@ -650,14 +650,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     color: "rgba(241,221,168,0.72)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 7,
     fontWeight: "800",
     letterSpacing: 2
   },
   headline: {
     color: luxury.white,
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicBold,
     fontSize: 35,
     lineHeight: 53,
     fontWeight: "700",
@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
   },
   headlineSecond: {
     color: "rgba(248,246,239,0.89)",
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicMedium,
     fontSize: 17,
     lineHeight: 28,
     fontWeight: "500",
@@ -709,14 +709,14 @@ const styles = StyleSheet.create({
   },
   valueNumber: {
     color: "rgba(241,221,168,0.48)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 7,
     fontWeight: "800",
     letterSpacing: 1.1
   },
   valueText: {
     color: "rgba(248,246,239,0.76)",
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 9,
     fontWeight: "600"
   },
@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     color: "rgba(241,221,168,0.46)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 7,
     fontWeight: "800",
     letterSpacing: 1.7
@@ -746,7 +746,7 @@ const styles = StyleSheet.create({
   progressValue: {
     minWidth: 30,
     color: "rgba(241,221,168,0.66)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 7,
     fontWeight: "700",
     textAlign: "right"
@@ -800,13 +800,13 @@ const styles = StyleSheet.create({
   },
   enterText: {
     color: "#17130D",
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicBold,
     fontSize: 11,
     fontWeight: "700"
   },
   enterArrow: {
     color: "#30230F",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 16,
     fontWeight: "800"
   },
@@ -825,12 +825,12 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     color: "rgba(248,246,239,0.72)",
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicMedium,
     fontSize: 10
   },
   footer: {
     color: "rgba(231,228,220,0.28)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 6,
     fontWeight: "800",
     letterSpacing: 1.6,
