@@ -6,7 +6,8 @@ on:
       - feature/auth-backend
       - feature/profile-system
       - fix/auth-security-hardening
-      - feature/premium-auth-experience\n      - feature/luxury-glass-auth-redesign
+      - feature/premium-auth-experience
+      - feature/luxury-glass-auth-redesign
   pull_request:
     branches:
       - main
