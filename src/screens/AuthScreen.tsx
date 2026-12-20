@@ -10,13 +10,15 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  View
+  View,
+  useWindowDimensions
 } from "react-native";
+import { BlurTargetView, BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandMark } from "../components/BrandMark";
 import type { AuthMode } from "../auth/contracts";
-import { colors, radii } from "../theme";
+import { fontFamilies, luxury } from "../theme";
 
 export type AuthFormValues = {
   mode: AuthMode;
@@ -29,7 +31,7 @@ type Props = {
   onSubmit: (values: AuthFormValues) => Promise<void>;
 };
 
-type FieldProps = {
+type FormFieldProps = {
   label: string;
   value: string;
   onChangeText: (value: string) => void;
@@ -40,13 +42,17 @@ type FieldProps = {
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
   maxLength?: number;
   focused?: boolean;
-  textAlign?: "left" | "right";
+  direction?: "rtl" | "ltr";
+  secureTextEntry?: boolean;
+  trailing?: React.ReactNode;
   onFocus?: () => void;
   onBlur?: () => void;
-  onSubmitEditing?: () => void;
+  returnKeyType?: "next" | "done";
 };
 
-function AuthField({
+const useNativeDriver = Platform.OS !== "web";
+
+function FormField({
   label,
   value,
   onChangeText,
@@ -57,17 +63,19 @@ function AuthField({
   autoCapitalize = "sentences",
   maxLength,
   focused = false,
-  textAlign = "right",
+  direction = "rtl",
+  secureTextEntry = false,
+  trailing,
   onFocus,
   onBlur,
-  onSubmitEditing
-}: FieldProps) {
+  returnKeyType = "next"
+}: FormFieldProps) {
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <View style={[styles.inputShell, focused && styles.inputShellFocused]}>
-        <View style={[styles.fieldIcon, focused && styles.fieldIconFocused]}>
-          <Text style={[styles.fieldIconText, focused && styles.fieldIconTextFocused]}>
+        <View style={[styles.inputGlyph, focused && styles.inputGlyphFocused]}>
+          <Text style={[styles.inputGlyphText, focused && styles.inputGlyphTextFocused]}>
             {icon}
           </Text>
         </View>
@@ -75,27 +83,33 @@ function AuthField({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="#A0AAB7"
+          placeholderTextColor="rgba(235,231,220,0.34)"
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
           textContentType={textContentType}
           maxLength={maxLength}
-          selectionColor={colors.red}
-          style={[styles.input, { textAlign, writingDirection: textAlign === "left" ? "ltr" : "rtl" }]}
+          secureTextEntry={secureTextEntry}
+          selectionColor={luxury.goldBright}
+          style={[
+            styles.input,
+            direction === "ltr" ? styles.inputLtr : styles.inputRtl
+          ]}
+          textAlign={direction === "ltr" ? "left" : "right"}
           textAlignVertical="center"
-          returnKeyType={onSubmitEditing ? "done" : "next"}
-          onSubmitEditing={onSubmitEditing}
+          returnKeyType={returnKeyType}
           onFocus={onFocus}
           onBlur={onBlur}
-          blurOnSubmit={Boolean(onSubmitEditing)}
         />
+        {trailing}
       </View>
     </View>
   );
 }
 
 export function AuthScreen({ onSubmit }: Props) {
+  const { width } = useWindowDimensions();
+  const isWide = width >= 980;
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -108,71 +122,82 @@ export function AuthScreen({ onSubmit }: Props) {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [tabWidth, setTabWidth] = useState(0);
 
+  const backgroundRef = useRef<View | null>(null);
   const brandEntry = useRef(new Animated.Value(0)).current;
   const heroEntry = useRef(new Animated.Value(0)).current;
-  const cardEntry = useRef(new Animated.Value(0)).current;
+  const panelEntry = useRef(new Animated.Value(0)).current;
   const ambientMotion = useRef(new Animated.Value(0)).current;
+  const ringRotation = useRef(new Animated.Value(0)).current;
   const tabProgress = useRef(new Animated.Value(0)).current;
   const formTransition = useRef(new Animated.Value(1)).current;
   const buttonScale = useRef(new Animated.Value(1)).current;
 
   const isSignUp = mode === "sign-up";
-  const tabItemWidth = Math.max(0, (tabWidth - 12) / 2);
+  const tabItemWidth = Math.max(0, (tabWidth - 10) / 2);
 
   useEffect(() => {
-    const entrance = Animated.stagger(115, [
+    const entrance = Animated.stagger(130, [
       Animated.timing(brandEntry, {
         toValue: 1,
-        duration: 650,
+        duration: 620,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true
+        useNativeDriver
       }),
       Animated.timing(heroEntry, {
         toValue: 1,
-        duration: 720,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true
-      }),
-      Animated.timing(cardEntry, {
-        toValue: 1,
         duration: 760,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true
+        useNativeDriver
+      }),
+      Animated.timing(panelEntry, {
+        toValue: 1,
+        duration: 820,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver
       })
     ]);
-
-    const ambient = Animated.loop(
+    const drift = Animated.loop(
       Animated.sequence([
         Animated.timing(ambientMotion, {
           toValue: 1,
-          duration: 6800,
+          duration: 7200,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true
+          useNativeDriver
         }),
         Animated.timing(ambientMotion, {
           toValue: 0,
-          duration: 6800,
+          duration: 7200,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true
+          useNativeDriver
         })
       ])
     );
+    const orbit = Animated.loop(
+      Animated.timing(ringRotation, {
+        toValue: 1,
+        duration: 36000,
+        easing: Easing.linear,
+        useNativeDriver
+      })
+    );
 
     entrance.start();
-    ambient.start();
+    drift.start();
+    orbit.start();
     return () => {
       entrance.stop();
-      ambient.stop();
+      drift.stop();
+      orbit.stop();
     };
-  }, [ambientMotion, brandEntry, cardEntry, heroEntry]);
+  }, [ambientMotion, brandEntry, heroEntry, panelEntry, ringRotation]);
 
   useEffect(() => {
     const animation = Animated.spring(tabProgress, {
       toValue: isSignUp ? 1 : 0,
-      damping: 19,
-      stiffness: 190,
-      mass: 0.8,
-      useNativeDriver: true
+      damping: 20,
+      stiffness: 175,
+      mass: 0.82,
+      useNativeDriver
     });
     animation.start();
     return () => animation.stop();
@@ -182,9 +207,9 @@ export function AuthScreen({ onSubmit }: Props) {
     formTransition.setValue(0);
     const animation = Animated.timing(formTransition, {
       toValue: 1,
-      duration: 260,
+      duration: 300,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true
+      useNativeDriver
     });
     animation.start();
     return () => animation.stop();
@@ -255,452 +280,490 @@ export function AuthScreen({ onSubmit }: Props) {
         ? 2
         : 1;
 
-  const brandOpacity = brandEntry;
-  const heroOpacity = heroEntry;
-  const cardOpacity = cardEntry;
-  const ambientTranslate = ambientMotion.interpolate({
+  const ambientY = ambientMotion.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, 24]
+    outputRange: [-14, 22]
+  });
+  const ambientX = ambientMotion.interpolate({
+    inputRange: [0, 1],
+    outputRange: [20, -22]
+  });
+  const orbitAngle = ringRotation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "360deg"]
   });
   const tabTranslate = tabProgress.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, tabItemWidth + 4]
+    outputRange: [0, -(tabItemWidth + 2)]
   });
   const formOpacity = formTransition;
-  const formTranslate = formTransition.interpolate({
+  const formLift = formTransition.interpolate({
     inputRange: [0, 1],
     outputRange: [10, 0]
   });
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
-      <LinearGradient
-        colors={["#F9FBFD", "#F1F6FA", "#F8F7F5"] as const}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+      <View style={styles.root}>
+        <BlurTargetView ref={backgroundRef} style={StyleSheet.absoluteFill}>
+          <LinearGradient
+            colors={["#07080B", "#11141A", "#08090C"] as const}
+            start={{ x: 0.08, y: 0 }}
+            end={{ x: 0.95, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <Animated.View style={[
+            styles.ambientGold,
+            { transform: [{ translateY: ambientY }, { translateX: ambientX }] }
+          ]} />
+          <Animated.View style={[
+            styles.ambientWhite,
+            { transform: [{ translateY: Animated.multiply(ambientY, -1) }] }
+          ]} />
+          <View pointerEvents="none" style={styles.ambientGoldSmall} />
+          <View pointerEvents="none" style={styles.backgroundGrid} />
+        </BlurTargetView>
 
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.ambientBlue,
-          { transform: [{ translateY: ambientTranslate }, { translateX: ambientTranslate }] }
-        ]}
-      />
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.ambientRed,
-          { transform: [{ translateY: Animated.multiply(ambientTranslate, -1) }] }
-        ]}
-      />
-      <View pointerEvents="none" style={styles.ambientGold} />
+        <View pointerEvents="none" style={styles.edgeLight} />
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
-          showsVerticalScrollIndicator={false}
+        <KeyboardAvoidingView
+          style={styles.keyboardRoot}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <View style={styles.content}>
-            <Animated.View
-              style={[
-                styles.header,
-                {
-                  opacity: brandOpacity,
-                  transform: [{
-                    translateY: brandEntry.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [-14, 0]
-                    })
-                  }]
-                }
-              ]}
-            >
-              <BrandMark />
-              <View style={styles.regionBadge}>
-                <View style={styles.regionDot} />
-                <Text style={styles.regionText}>BAHRAIN  ·  GCC</Text>
-              </View>
-            </Animated.View>
-
-            <Animated.View
-              style={[
-                styles.hero,
-                {
-                  opacity: heroOpacity,
-                  transform: [{
-                    translateY: heroEntry.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [18, 0]
-                    })
-                  }]
-                }
-              ]}
-            >
-              <View style={styles.eyebrowRow}>
-                <View style={styles.eyebrowLine} />
-                <Text style={styles.eyebrow}>YOUR SPACE. YOUR PEOPLE.</Text>
-              </View>
-              <Text style={styles.heroTitle}>
-                {isSignUp ? "ابدأ حضورك." : "أهلاً بعودتك."}
-              </Text>
-              <Text style={styles.heroSubtitle}>
-                {isSignUp
-                  ? "أنشئ حسابك واكتشف مساحة تجمع اهتماماتك ومجتمعاتك."
-                  : "تابع مجتمعاتك، وواصل من حيث توقفت."}
-              </Text>
-            </Animated.View>
-
-            <Animated.View
-              style={[
-                styles.cardWrap,
-                {
-                  opacity: cardOpacity,
-                  transform: [{
-                    translateY: cardEntry.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [26, 0]
-                    })
-                  }, {
-                    scale: cardEntry.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [0.975, 1]
-                    })
-                  }]
-                }
-              ]}
-            >
-              <View style={styles.cardAccent} />
-              <View style={styles.card}>
-                <View style={styles.cardHeading}>
-                  <View>
-                    <Text style={styles.cardKicker}>
-                      {isSignUp ? "انضم إلى المجتمع" : "مساحتك بانتظارك"}
-                    </Text>
-                    <Text style={styles.cardTitle}>
-                      {isSignUp ? "إنشاء حساب" : "تسجيل الدخول"}
-                    </Text>
+          <ScrollView
+            contentContainerStyle={[
+              styles.scrollContent,
+              !isWide && styles.scrollContentCompact
+            ]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={[
+              styles.layout,
+              isWide ? styles.layoutWide : styles.layoutNarrow
+            ]}>
+              <View style={[styles.authColumn, !isWide && styles.authColumnCompact]}>
+                <Animated.View style={[
+                  styles.brandHeader,
+                  {
+                    opacity: brandEntry,
+                    transform: [{
+                      translateY: brandEntry.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [-16, 0]
+                      })
+                    }]
+                  }
+                ]}>
+                  <BrandMark light />
+                  <View style={styles.regionPill}>
+                    <View style={styles.liveDot} />
+                    <Text style={styles.regionText}>BAHRAIN  /  GCC</Text>
                   </View>
-                  <View style={styles.cardIndex}>
-                    <Text style={styles.cardIndexText}>{isSignUp ? "01" : "02"}</Text>
-                  </View>
-                </View>
-
-                <View
-                  style={styles.tabsTrack}
-                  onLayout={(event) => setTabWidth(event.nativeEvent.layout.width)}
-                >
-                  {tabItemWidth > 0 && (
-                    <Animated.View
-                      pointerEvents="none"
-                      style={[
-                        styles.tabIndicator,
-                        {
-                          width: tabItemWidth,
-                          transform: [{ translateX: tabTranslate }]
-                        }
-                      ]}
-                    />
-                  )}
-                  <Pressable
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: !isSignUp }}
-                    onPress={() => switchMode("sign-in")}
-                    style={styles.tab}
-                  >
-                    <Text style={[styles.tabText, !isSignUp && styles.tabTextActive]}>
-                      دخول
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: isSignUp }}
-                    onPress={() => switchMode("sign-up")}
-                    style={styles.tab}
-                  >
-                    <Text style={[styles.tabText, isSignUp && styles.tabTextActive]}>
-                      حساب جديد
-                    </Text>
-                  </Pressable>
-                </View>
-
-                <Animated.View
-                  style={{
-                    opacity: formOpacity,
-                    transform: [{ translateY: formTranslate }]
-                  }}
-                >
-                  {isSignUp && (
-                    <View style={styles.formIntro}>
-                      <View style={styles.formIntroIcon}>
-                        <Text style={styles.formIntroIconText}>✦</Text>
-                      </View>
-                      <Text style={styles.formIntroText}>
-                        ابدأ ببياناتك الأساسية، وأكمل إعداد ملفك بعد الدخول.
-                      </Text>
-                    </View>
-                  )}
-
-                  {isSignUp && (
-                    <AuthField
-                      label="الاسم الظاهر"
-                      value={displayName}
-                      onChangeText={setDisplayName}
-                      placeholder="الاسم الذي سيظهر للآخرين"
-                      icon="✦"
-                      textContentType="name"
-                      maxLength={40}
-                      focused={focusedField === "name"}
-                      onFocus={() => setFocusedField("name")}
-                      onBlur={() => setFocusedField(null)}
-                    />
-                  )}
-
-                  <AuthField
-                    label="البريد الإلكتروني"
-                    value={email}
-                    onChangeText={setEmail}
-                    placeholder="name@example.com"
-                    icon="@"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    textContentType="emailAddress"
-                    maxLength={254}
-                    textAlign="left"
-                    focused={focusedField === "email"}
-                    onFocus={() => setFocusedField("email")}
-                    onBlur={() => setFocusedField(null)}
-                  />
-
-                  <View style={styles.field}>
-                    <View style={styles.labelRow}>
-                      <Text style={styles.fieldLabel}>كلمة المرور</Text>
-                      {isSignUp && (
-                        <Text style={styles.fieldHint}>8 أحرف على الأقل</Text>
-                      )}
-                    </View>
-                    <View style={[
-                      styles.inputShell,
-                      focusedField === "password" && styles.inputShellFocused
-                    ]}>
-                      <View style={[
-                        styles.fieldIcon,
-                        focusedField === "password" && styles.fieldIconFocused
-                      ]}>
-                        <Text style={[
-                          styles.fieldIconText,
-                          focusedField === "password" && styles.fieldIconTextFocused
-                        ]}>••</Text>
-                      </View>
-                      <TextInput
-                        value={password}
-                        onChangeText={setPassword}
-                        placeholder="أدخل كلمة المرور"
-                        placeholderTextColor="#A0AAB7"
-                        secureTextEntry={!showPassword}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        textContentType={isSignUp ? "newPassword" : "password"}
-                        maxLength={128}
-                        selectionColor={colors.red}
-                        style={[styles.input, styles.passwordInput, { writingDirection: "ltr" }]}
-                        textAlign="left"
-                        textAlignVertical="center"
-                        returnKeyType={isSignUp ? "next" : "done"}
-                        onFocus={() => setFocusedField("password")}
-                        onBlur={() => setFocusedField(null)}
-                      />
-                      <Pressable
-                        onPress={() => setShowPassword((value) => !value)}
-                        accessibilityRole="button"
-                        accessibilityLabel={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                        hitSlop={8}
-                        style={styles.visibilityButton}
-                      >
-                        <Text style={styles.showPassword}>
-                          {showPassword ? "إخفاء" : "إظهار"}
-                        </Text>
-                      </Pressable>
-                    </View>
-                    {isSignUp && (
-                      <View style={styles.passwordStrength}>
-                        <View style={styles.strengthBars}>
-                          {[1, 2, 3].map((level) => (
-                            <View
-                              key={level}
-                              style={[
-                                styles.strengthBar,
-                                passwordScore >= level && (
-                                  level === 1 ? styles.strengthLow :
-                                  level === 2 ? styles.strengthMedium :
-                                  styles.strengthHigh
-                                )
-                              ]}
-                            />
-                          ))}
-                        </View>
-                        <Text style={styles.strengthText}>
-                          {password.length === 0
-                            ? "اختر كلمة مرور يصعب تخمينها"
-                            : passwordScore === 1
-                              ? "مقبولة — أضف مزيداً من التنوع"
-                              : passwordScore === 2
-                                ? "جيدة"
-                                : "قوية"}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-
-                  {isSignUp && (
-                    <>
-                      <AuthField
-                        label="تأكيد كلمة المرور"
-                        value={confirmPassword}
-                        onChangeText={setConfirmPassword}
-                        placeholder="أعد كتابة كلمة المرور"
-                        icon="✓"
-                        textContentType="newPassword"
-                        autoCapitalize="none"
-                        maxLength={128}
-                        textAlign="left"
-                        focused={focusedField === "confirm"}
-                        onFocus={() => setFocusedField("confirm")}
-                        onBlur={() => setFocusedField(null)}
-                        onSubmitEditing={submit}
-                      />
-                      <Pressable
-                        onPress={() => setAcceptedTerms((value) => !value)}
-                        style={styles.termsRow}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: acceptedTerms }}
-                      >
-                        <View style={[
-                          styles.checkbox,
-                          acceptedTerms && styles.checkboxChecked
-                        ]}>
-                          {acceptedTerms && <Text style={styles.checkmark}>✓</Text>}
-                        </View>
-                        <Text style={styles.termsText}>
-                          أوافق على شروط الاستخدام وسياسة الخصوصية.
-                        </Text>
-                      </Pressable>
-                      <View style={styles.emailNote}>
-                        <View style={styles.emailNoteDot} />
-                        <Text style={styles.emailNoteText}>
-                          لا تحتاج إلى رمز تحقق بالبريد في هذه المرحلة.
-                        </Text>
-                      </View>
-                    </>
-                  )}
-
-                  {!isSignUp && (
-                    <View style={styles.loginHintRow}>
-                      <View style={styles.loginHintMark} />
-                      <Text style={styles.loginHintText}>
-                        استخدم البريد وكلمة المرور المرتبطين بحسابك.
-                      </Text>
-                    </View>
-                  )}
-
-                  {error.length > 0 && (
-                    <View style={styles.errorBox} accessibilityRole="alert">
-                      <View style={styles.errorMark}>
-                        <Text style={styles.errorMarkText}>!</Text>
-                      </View>
-                      <Text style={styles.errorText}>{error}</Text>
-                    </View>
-                  )}
-
-                  <Animated.View style={{ transform: [{ scale: buttonScale }] }}>
-                    <Pressable
-                      onPress={submit}
-                      disabled={busy}
-                      onPressIn={() => {
-                        Animated.spring(buttonScale, {
-                          toValue: 0.985,
-                          useNativeDriver: true
-                        }).start();
-                      }}
-                      onPressOut={() => {
-                        Animated.spring(buttonScale, {
-                          toValue: 1,
-                          useNativeDriver: true
-                        }).start();
-                      }}
-                      accessibilityRole="button"
-                      style={({ pressed }) => [
-                        styles.submitButton,
-                        pressed && !busy && styles.submitPressed,
-                        busy && styles.submitDisabled
-                      ]}
-                    >
-                      <LinearGradient
-                        colors={[colors.red, colors.redDeep] as const}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={styles.submitGradient}
-                      >
-                        {busy ? (
-                          <View style={styles.loadingRow}>
-                            <ActivityIndicator color="#FFFFFF" size="small" />
-                            <Text style={styles.submitText}>جارٍ إتمام العملية...</Text>
-                          </View>
-                        ) : (
-                          <>
-                            <Text style={styles.submitText}>
-                              {isSignUp ? "إنشاء حسابك الآن" : "الدخول إلى حسابك"}
-                            </Text>
-                            <Text style={styles.submitArrow}>←</Text>
-                          </>
-                        )}
-                      </LinearGradient>
-                    </Pressable>
-                  </Animated.View>
                 </Animated.View>
 
-                <View style={styles.switchRow}>
-                  <Text style={styles.switchHint}>
-                    {isSignUp ? "لديك حساب بالفعل؟" : "عضو جديد؟"}
-                  </Text>
-                  <Pressable
-                    onPress={() => switchMode(isSignUp ? "sign-in" : "sign-up")}
-                    disabled={busy}
-                    hitSlop={8}
+                <Animated.View style={[
+                  styles.glassShell,
+                  {
+                    opacity: panelEntry,
+                    transform: [{
+                      translateY: panelEntry.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [30, 0]
+                      })
+                    }, {
+                      scale: panelEntry.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.975, 1]
+                      })
+                    }]
+                  }
+                ]}>
+                  <BlurView
+                    tint="dark"
+                    intensity={68}
+                    blurTarget={Platform.OS === "android" ? backgroundRef : undefined}
+                    blurMethod={Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined}
+                    style={styles.glassPanel}
                   >
-                    <Text style={styles.switchAction}>
-                      {isSignUp ? "سجّل دخولك" : "أنشئ حساباً"}
-                    </Text>
-                  </Pressable>
+                    <LinearGradient
+                      colors={[
+                        "rgba(255,255,255,0.105)",
+                        "rgba(255,255,255,0.035)",
+                        "rgba(255,255,255,0.018)"
+                      ] as const}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <View pointerEvents="none" style={styles.glassTopEdge} />
+                    <View pointerEvents="none" style={styles.glassGlow} />
+
+                    <View style={styles.panelContent}>
+                      <View style={styles.panelEyebrowRow}>
+                        <Text style={styles.panelEyebrow}>
+                          {isSignUp ? "CREATE YOUR PRESENCE" : "MEMBER ACCESS"}
+                        </Text>
+                        <View style={styles.panelEyebrowLine} />
+                        <Text style={styles.panelIndex}>{isSignUp ? "01" : "02"}</Text>
+                      </View>
+
+                      <Text style={styles.panelTitle}>
+                        {isSignUp ? "ابدأ قصتك." : "مرحباً بعودتك."}
+                      </Text>
+                      <Text style={styles.panelSubtitle}>
+                        {isSignUp
+                          ? "أنشئ حسابك وكن جزءاً من مساحة تجمع المجتمعات والاهتمامات."
+                          : "مساحتك ومجتمعاتك في انتظارك. سجّل الدخول للمتابعة."}
+                      </Text>
+
+                      <View
+                        style={styles.tabsTrack}
+                        onLayout={(event) => setTabWidth(event.nativeEvent.layout.width)}
+                      >
+                        {tabItemWidth > 0 && (
+                          <Animated.View
+                            pointerEvents="none"
+                            style={[
+                              styles.tabIndicator,
+                              {
+                                width: tabItemWidth,
+                                transform: [{ translateX: tabTranslate }]
+                              }
+                            ]}
+                          >
+                            <LinearGradient
+                              colors={["rgba(241,221,168,0.20)", "rgba(201,164,95,0.07)"] as const}
+                              start={{ x: 0, y: 0 }}
+                              end={{ x: 1, y: 1 }}
+                              style={StyleSheet.absoluteFill}
+                            />
+                            <View style={styles.tabIndicatorLine} />
+                          </Animated.View>
+                        )}
+                        <Pressable
+                          accessibilityRole="tab"
+                          accessibilityState={{ selected: !isSignUp }}
+                          onPress={() => switchMode("sign-in")}
+                          style={styles.tab}
+                        >
+                          <Text style={[styles.tabText, !isSignUp && styles.tabTextActive]}>
+                            تسجيل الدخول
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          accessibilityRole="tab"
+                          accessibilityState={{ selected: isSignUp }}
+                          onPress={() => switchMode("sign-up")}
+                          style={styles.tab}
+                        >
+                          <Text style={[styles.tabText, isSignUp && styles.tabTextActive]}>
+                            حساب جديد
+                          </Text>
+                        </Pressable>
+                      </View>
+
+                      <Animated.View style={{
+                        opacity: formOpacity,
+                        transform: [{ translateY: formLift }]
+                      }}>
+                        {isSignUp && (
+                          <FormField
+                            label="الاسم الظاهر"
+                            value={displayName}
+                            onChangeText={setDisplayName}
+                            placeholder="كيف سيعرفك المجتمع؟"
+                            icon="✦"
+                            textContentType="name"
+                            maxLength={40}
+                            focused={focusedField === "name"}
+                            onFocus={() => setFocusedField("name")}
+                            onBlur={() => setFocusedField(null)}
+                          />
+                        )}
+
+                        <FormField
+                          label="البريد الإلكتروني"
+                          value={email}
+                          onChangeText={setEmail}
+                          placeholder="name@example.com"
+                          icon="@"
+                          keyboardType="email-address"
+                          autoCapitalize="none"
+                          textContentType="emailAddress"
+                          maxLength={254}
+                          direction="ltr"
+                          focused={focusedField === "email"}
+                          onFocus={() => setFocusedField("email")}
+                          onBlur={() => setFocusedField(null)}
+                          returnKeyType="next"
+                        />
+
+                        <FormField
+                          label="كلمة المرور"
+                          value={password}
+                          onChangeText={setPassword}
+                          placeholder="أدخل كلمة المرور"
+                          icon="••"
+                          autoCapitalize="none"
+                          textContentType={isSignUp ? "newPassword" : "password"}
+                          maxLength={128}
+                          direction="ltr"
+                          secureTextEntry={!showPassword}
+                          focused={focusedField === "password"}
+                          onFocus={() => setFocusedField("password")}
+                          onBlur={() => setFocusedField(null)}
+                          trailing={
+                            <Pressable
+                              onPress={() => setShowPassword((value) => !value)}
+                              accessibilityRole="button"
+                              accessibilityLabel={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                              hitSlop={8}
+                              style={styles.visibilityButton}
+                            >
+                              <Text style={styles.visibilityText}>
+                                {showPassword ? "إخفاء" : "إظهار"}
+                              </Text>
+                            </Pressable>
+                          }
+                        />
+
+                        {isSignUp && (
+                          <>
+                            <View style={styles.strengthMeta}>
+                              <Text style={styles.strengthCaption}>قوة كلمة المرور</Text>
+                              <Text style={styles.strengthLabel}>
+                                {password.length === 0
+                                  ? "بانتظار الإدخال"
+                                  : passwordScore === 1
+                                    ? "جيدة"
+                                    : passwordScore === 2
+                                      ? "قوية"
+                                      : "قوية جداً"}
+                              </Text>
+                            </View>
+                            <View style={styles.strengthTrack}>
+                              {[1, 2, 3].map((level) => (
+                                <View
+                                  key={level}
+                                  style={[
+                                    styles.strengthSegment,
+                                    passwordScore >= level && styles.strengthSegmentActive
+                                  ]}
+                                />
+                              ))}
+                            </View>
+                            <FormField
+                              label="تأكيد كلمة المرور"
+                              value={confirmPassword}
+                              onChangeText={setConfirmPassword}
+                              placeholder="أعد كتابة كلمة المرور"
+                              icon="✓"
+                              autoCapitalize="none"
+                              textContentType="newPassword"
+                              maxLength={128}
+                              direction="ltr"
+                              secureTextEntry={!showPassword}
+                              focused={focusedField === "confirm"}
+                              onFocus={() => setFocusedField("confirm")}
+                              onBlur={() => setFocusedField(null)}
+                              returnKeyType="done"
+                            />
+                            <Pressable
+                              accessibilityRole="checkbox"
+                              accessibilityState={{ checked: acceptedTerms }}
+                              onPress={() => setAcceptedTerms((value) => !value)}
+                              style={styles.termsRow}
+                              hitSlop={6}
+                            >
+                              <View style={[
+                                styles.checkbox,
+                                acceptedTerms && styles.checkboxChecked
+                              ]}>
+                                {acceptedTerms && <Text style={styles.checkboxTick}>✓</Text>}
+                              </View>
+                              <Text style={styles.termsText}>
+                                أوافق على شروط الاستخدام وسياسة الخصوصية.
+                              </Text>
+                            </Pressable>
+                          </>
+                        )}
+
+                        {error.length > 0 && (
+                          <View style={styles.errorBanner}>
+                            <Text style={styles.errorIcon}>!</Text>
+                            <Text style={styles.errorText}>{error}</Text>
+                          </View>
+                        )}
+
+                        <Animated.View style={{ transform: [{ scale: buttonScale }] }}>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityState={{ disabled: busy, busy }}
+                            disabled={busy}
+                            onPress={submit}
+                            onPressIn={() => Animated.spring(buttonScale, {
+                              toValue: 0.985,
+                              useNativeDriver
+                            }).start()}
+                            onPressOut={() => Animated.spring(buttonScale, {
+                              toValue: 1,
+                              useNativeDriver
+                            }).start()}
+                            style={({ pressed }) => [
+                              styles.submitButton,
+                              pressed && styles.submitPressed,
+                              busy && styles.submitDisabled
+                            ]}
+                          >
+                            <LinearGradient
+                              colors={[luxury.goldPale, luxury.goldBright, luxury.gold, luxury.goldDeep] as const}
+                              locations={[0, 0.26, 0.72, 1]}
+                              start={{ x: 0, y: 0 }}
+                              end={{ x: 1, y: 1 }}
+                              style={styles.submitGradient}
+                            >
+                              <View style={styles.submitShine} />
+                              {busy ? (
+                                <ActivityIndicator color={luxury.background} />
+                              ) : (
+                                <>
+                                  <Text style={styles.submitText}>
+                                    {isSignUp ? "إنشاء حسابك الآن" : "الدخول إلى مساحتك"}
+                                  </Text>
+                                  <Text style={styles.submitArrow}>↗</Text>
+                                </>
+                              )}
+                            </LinearGradient>
+                          </Pressable>
+                        </Animated.View>
+
+                        <Text style={styles.securityNote}>
+                          {isSignUp
+                            ? "إنشاء الحساب مباشر — لا يلزم تفعيل البريد في هذه المرحلة."
+                            : "جلسة آمنة • بياناتك تبقى تحت سيطرتك"}
+                        </Text>
+                      </Animated.View>
+                    </View>
+                  </BlurView>
+                </Animated.View>
+
+                <View style={styles.authFooter}>
+                  <Text style={styles.authFooterText}>© WOLVEX SOCIAL</Text>
+                  <View style={styles.footerDivider} />
+                  <Text style={styles.authFooterText}>BUILT FOR THE GCC</Text>
                 </View>
               </View>
-            </Animated.View>
 
-            <Animated.View
-              style={[
-                styles.footer,
-                {
-                  opacity: heroOpacity,
-                  transform: [{ translateY: Animated.multiply(heroEntry.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [8, 0]
-                  }), -1) }]
-                }
-              ]}
-            >
-              <View style={styles.footerRule} />
-              <Text style={styles.footerText}>مساحة واحدة. فرص أكثر. مجتمع أقرب.</Text>
-              <View style={styles.footerRule} />
-            </Animated.View>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+              <View style={[
+                styles.visualColumn,
+                !isWide && styles.visualColumnCompact
+              ]}>
+                <Animated.View style={[
+                  styles.visualTopline,
+                  {
+                    opacity: heroEntry,
+                    transform: [{
+                      translateY: heroEntry.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [16, 0]
+                      })
+                    }]
+                  }
+                ]}>
+                  <View style={styles.visualEyebrow}>
+                    <View style={styles.visualEyebrowDot} />
+                    <Text style={styles.visualEyebrowText}>A NEW SOCIAL STANDARD</Text>
+                  </View>
+                  <Text style={styles.visualTitle}>
+                    مكانك بين{"\n"}
+                    <Text style={styles.visualTitleGold}>الأشخاص الذين يشبهونك.</Text>
+                  </Text>
+                  <Text style={styles.visualDescription}>
+                    منصة خليجية بروح عالمية. اكتشف المجتمعات، شارك اهتماماتك، وابنِ علاقات لها معنى.
+                  </Text>
+                </Animated.View>
+
+                <View style={[
+                  styles.artStage,
+                  !isWide && styles.artStageCompact
+                ]}>
+                  <Animated.View style={[
+                    styles.artOuterOrbit,
+                    { transform: [{ rotate: orbitAngle }] }
+                  ]}>
+                    <View style={styles.artOrbitDotTop} />
+                    <View style={styles.artOrbitDotBottom} />
+                    <View style={styles.artOrbitDotSide} />
+                  </Animated.View>
+                  <Animated.View style={[
+                    styles.artInnerOrbit,
+                    { transform: [{ rotate: Animated.multiply(ringRotation, -1) }] }
+                  ]}>
+                    <View style={styles.artInnerDot} />
+                  </Animated.View>
+                  <View style={styles.artGlow} />
+                  <LinearGradient
+                    colors={["rgba(241,221,168,0.20)", "rgba(201,164,95,0.06)", "rgba(255,255,255,0.02)"] as const}
+                    start={{ x: 0.1, y: 0 }}
+                    end={{ x: 0.9, y: 1 }}
+                    style={styles.artCore}
+                  >
+                    <View style={styles.artCoreInset}>
+                      <BrandMark light compact />
+                      <Text style={styles.artCoreWord}>WX</Text>
+                      <View style={styles.artCoreRule} />
+                      <Text style={styles.artCoreCaption}>CONNECT  /  CREATE  /  BELONG</Text>
+                    </View>
+                  </LinearGradient>
+
+                  <BlurView
+                    tint="dark"
+                    intensity={55}
+                    blurTarget={Platform.OS === "android" ? backgroundRef : undefined}
+                    blurMethod={Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined}
+                    style={[styles.floatingGlass, styles.floatingGlassTop]}
+                  >
+                    <View style={styles.floatingIcon}>
+                      <Text style={styles.floatingIconText}>✦</Text>
+                    </View>
+                    <View>
+                      <Text style={styles.floatingLabel}>YOUR COMMUNITY</Text>
+                      <Text style={styles.floatingValue}>Find your circle</Text>
+                    </View>
+                  </BlurView>
+
+                  <BlurView
+                    tint="dark"
+                    intensity={55}
+                    blurTarget={Platform.OS === "android" ? backgroundRef : undefined}
+                    blurMethod={Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined}
+                    style={[styles.floatingGlass, styles.floatingGlassBottom]}
+                  >
+                    <View style={styles.onlineIndicator} />
+                    <View>
+                      <Text style={styles.floatingLabel}>CONNECTED</Text>
+                      <Text style={styles.floatingValue}>Across the GCC</Text>
+                    </View>
+                  </BlurView>
+                </View>
+
+                <View style={styles.visualFooter}>
+                  <Text style={styles.visualFooterBig}>01</Text>
+                  <View style={styles.visualFooterCopy}>
+                    <Text style={styles.visualFooterTitle}>BE PART OF SOMETHING CLOSER</Text>
+                    <Text style={styles.visualFooterText}>من البحرين، إلى الخليج، ثم إلى العالم.</Text>
+                  </View>
+                  <View style={styles.visualFooterStar}>
+                    <Text style={styles.visualFooterStarText}>✦</Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -708,534 +771,795 @@ export function AuthScreen({ onSubmit }: Props) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.canvas
+    backgroundColor: luxury.background
   },
-  flex: {
+  root: {
+    flex: 1,
+    backgroundColor: luxury.background,
+    overflow: "hidden"
+  },
+  keyboardRoot: {
     flex: 1
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 22,
-    paddingTop: 18,
-    paddingBottom: 26
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 28,
+    paddingVertical: 26
   },
-  content: {
-    width: "100%",
-    maxWidth: 460,
-    alignSelf: "center",
-    flexGrow: 1,
-    justifyContent: "center"
+  scrollContentCompact: {
+    paddingHorizontal: 18,
+    paddingVertical: 18
   },
-  ambientBlue: {
+  backgroundGrid: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.16,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "rgba(255,255,255,0.025)"
+  },
+  edgeLight: {
     position: "absolute",
-    top: 120,
-    right: -130,
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: "rgba(120,182,215,0.13)"
-  },
-  ambientRed: {
-    position: "absolute",
-    bottom: 80,
-    left: -135,
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: "rgba(201,85,96,0.075)"
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: "rgba(241,221,168,0.30)"
   },
   ambientGold: {
     position: "absolute",
-    top: "43%",
-    left: "45%",
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: "rgba(200,169,107,0.055)"
+    width: 520,
+    height: 520,
+    borderRadius: 260,
+    backgroundColor: "rgba(169,124,54,0.15)",
+    top: -190,
+    right: -120
   },
-  header: {
+  ambientWhite: {
+    position: "absolute",
+    width: 420,
+    height: 420,
+    borderRadius: 210,
+    backgroundColor: "rgba(233,222,195,0.055)",
+    bottom: -170,
+    left: -140
+  },
+  ambientGoldSmall: {
+    position: "absolute",
+    width: 250,
+    height: 250,
+    borderRadius: 125,
+    backgroundColor: "rgba(201,164,95,0.065)",
+    top: "42%",
+    left: "34%"
+  },
+  layout: {
+    width: "100%",
+    maxWidth: 1240,
+    alignItems: "center",
+    gap: 56
+  },
+  layoutWide: {
     flexDirection: "row-reverse",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 34
+    minHeight: 710
   },
-  regionBadge: {
+  layoutNarrow: {
+    flexDirection: "column-reverse",
+    gap: 24
+  },
+  authColumn: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 490,
+    gap: 22
+  },
+  authColumnCompact: {
+    maxWidth: 520,
+    gap: 16
+  },
+  brandHeader: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 52
+  },
+  regionPill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
+    gap: 8,
+    paddingHorizontal: 12,
     paddingVertical: 8,
-    paddingHorizontal: 11,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "rgba(23,26,34,0.07)",
-    backgroundColor: "rgba(255,255,255,0.58)"
+    borderColor: "rgba(241,221,168,0.17)",
+    backgroundColor: "rgba(255,255,255,0.035)"
   },
-  regionDot: {
+  liveDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.gold
+    backgroundColor: luxury.goldBright,
+    shadowColor: luxury.gold,
+    shadowOpacity: 0.8,
+    shadowRadius: 6
   },
   regionText: {
-    color: colors.muted,
+    color: "rgba(241,221,168,0.76)",
+    fontFamily: fontFamilies.latin,
     fontSize: 8,
     fontWeight: "800",
-    letterSpacing: 1.3
+    letterSpacing: 1.4
   },
-  hero: {
-    alignItems: "flex-end",
-    marginBottom: 22
+  glassShell: {
+    borderRadius: 30,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 24 },
+    shadowOpacity: 0.42,
+    shadowRadius: 34,
+    elevation: 18
   },
-  eyebrowRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    marginBottom: 12
-  },
-  eyebrowLine: {
-    width: 24,
-    height: 2,
-    borderRadius: 2,
-    backgroundColor: colors.gold
-  },
-  eyebrow: {
-    color: colors.redDeep,
-    fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 1.7
-  },
-  heroTitle: {
-    color: colors.ink,
-    fontSize: 30,
-    fontWeight: "900",
-    textAlign: "right",
-    writingDirection: "rtl",
-    lineHeight: 42,
-    marginBottom: 5
-  },
-  heroSubtitle: {
-    color: colors.muted,
-    fontSize: 12,
-    lineHeight: 21,
-    textAlign: "right",
-    writingDirection: "rtl",
-    maxWidth: 330
-  },
-  cardWrap: {
-    position: "relative",
-    borderRadius: radii.large,
-    shadowColor: "#172337",
-    shadowOpacity: 0.12,
-    shadowRadius: 28,
-    shadowOffset: { width: 0, height: 16 },
-    elevation: 5
-  },
-  cardAccent: {
-    position: "absolute",
-    top: 0,
-    left: 26,
-    right: 26,
-    height: 3,
-    borderTopLeftRadius: 3,
-    borderTopRightRadius: 3,
-    backgroundColor: colors.gold,
-    zIndex: 2
-  },
-  card: {
-    backgroundColor: "rgba(255,255,255,0.97)",
-    borderRadius: radii.large,
-    padding: 20,
+  glassPanel: {
+    borderRadius: 30,
     borderWidth: 1,
-    borderColor: "rgba(23,26,34,0.06)",
-    gap: 17,
+    borderColor: "rgba(248,235,203,0.22)",
+    backgroundColor: "rgba(13,15,20,0.72)",
     overflow: "hidden"
   },
-  cardHeading: {
-    flexDirection: "row-reverse",
-    justifyContent: "space-between",
-    alignItems: "center"
+  glassTopEdge: {
+    position: "absolute",
+    top: 0,
+    left: 28,
+    right: 28,
+    height: 1,
+    backgroundColor: "rgba(255,248,227,0.45)"
   },
-  cardKicker: {
-    color: colors.redDeep,
-    fontSize: 10,
+  glassGlow: {
+    position: "absolute",
+    width: 250,
+    height: 250,
+    borderRadius: 125,
+    top: -180,
+    right: -70,
+    backgroundColor: "rgba(201,164,95,0.14)"
+  },
+  panelContent: {
+    paddingHorizontal: 30,
+    paddingTop: 30,
+    paddingBottom: 26,
+    gap: 15
+  },
+  panelEyebrowRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9
+  },
+  panelEyebrow: {
+    color: luxury.goldBright,
+    fontFamily: fontFamilies.latin,
+    fontSize: 8,
     fontWeight: "800",
+    letterSpacing: 1.8
+  },
+  panelEyebrowLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "rgba(241,221,168,0.22)"
+  },
+  panelIndex: {
+    color: "rgba(241,221,168,0.48)",
+    fontFamily: fontFamilies.latin,
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1.2
+  },
+  panelTitle: {
+    color: luxury.white,
+    fontFamily: fontFamilies.arabic,
+    fontSize: 30,
+    lineHeight: 44,
+    fontWeight: "700",
     textAlign: "right",
     writingDirection: "rtl",
-    marginBottom: 5
+    marginTop: 1
   },
-  cardTitle: {
-    color: colors.ink,
-    fontSize: 19,
-    fontWeight: "900",
+  panelSubtitle: {
+    color: "rgba(231,228,220,0.64)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 12,
+    lineHeight: 22,
     textAlign: "right",
-    writingDirection: "rtl"
-  },
-  cardIndex: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    backgroundColor: "#F5F8FA",
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  cardIndexText: {
-    color: colors.inkSoft,
-    fontSize: 11,
-    fontWeight: "900",
-    letterSpacing: 1
+    writingDirection: "rtl",
+    marginTop: -8
   },
   tabsTrack: {
-    flexDirection: "row",
-    position: "relative",
-    height: 48,
+    height: 49,
     padding: 4,
-    gap: 4,
     borderRadius: 15,
-    backgroundColor: "#F1F4F7"
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.075)",
+    backgroundColor: "rgba(0,0,0,0.25)",
+    flexDirection: "row-reverse",
+    position: "relative",
+    marginBottom: 3
   },
   tabIndicator: {
     position: "absolute",
     top: 4,
+    right: 4,
     bottom: 4,
-    left: 4,
     borderRadius: 11,
-    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "rgba(23,26,34,0.045)",
-    shadowColor: "#253347",
-    shadowOpacity: 0.08,
-    shadowRadius: 7,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1
+    borderColor: "rgba(241,221,168,0.24)",
+    overflow: "hidden"
+  },
+  tabIndicatorLine: {
+    position: "absolute",
+    left: 14,
+    right: 14,
+    top: 0,
+    height: 1,
+    backgroundColor: "rgba(255,246,221,0.56)"
   },
   tab: {
     flex: 1,
-    zIndex: 1,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 11
+    zIndex: 1
   },
   tabText: {
-    color: colors.muted,
+    color: "rgba(231,228,220,0.48)",
+    fontFamily: fontFamilies.arabic,
     fontSize: 11,
-    fontWeight: "800",
-    writingDirection: "rtl"
-  },
-  tabTextActive: {
-    color: colors.ink
-  },
-  formIntro: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 9,
-    padding: 11,
-    borderRadius: 13,
-    backgroundColor: "#F7F9FB",
-    borderWidth: 1,
-    borderColor: "#EFF2F5",
-    marginBottom: 2
-  },
-  formIntroIcon: {
-    width: 25,
-    height: 25,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.goldSoft
-  },
-  formIntroIconText: {
-    color: colors.redDeep,
-    fontSize: 13,
-    fontWeight: "900"
-  },
-  formIntroText: {
-    flex: 1,
-    color: colors.muted,
-    fontSize: 10,
-    lineHeight: 17,
-    textAlign: "right",
-    writingDirection: "rtl"
-  },
-  field: {
-    gap: 8,
-    marginBottom: 14
-  },
-  labelRow: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    justifyContent: "space-between"
-  },
-  fieldLabel: {
-    color: colors.inkSoft,
-    fontSize: 11,
-    fontWeight: "800",
-    textAlign: "right",
-    writingDirection: "rtl"
-  },
-  fieldHint: {
-    color: "#98A2AF",
-    fontSize: 9,
     fontWeight: "600"
   },
+  tabTextActive: {
+    color: luxury.goldPale,
+    fontWeight: "700"
+  },
+  field: {
+    gap: 8
+  },
+  fieldLabel: {
+    color: "rgba(248,246,239,0.88)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 11,
+    fontWeight: "600",
+    textAlign: "right",
+    writingDirection: "rtl",
+    paddingRight: 2
+  },
   inputShell: {
+    minHeight: 56,
     flexDirection: "row-reverse",
     alignItems: "center",
-    minHeight: 54,
-    paddingHorizontal: 10,
-    backgroundColor: "#FBFCFD",
-    borderColor: "#E4E9EF",
+    borderRadius: 15,
+    paddingHorizontal: 12,
     borderWidth: 1,
-    borderRadius: 14
+    borderColor: "rgba(255,255,255,0.095)",
+    backgroundColor: "rgba(3,4,7,0.28)"
   },
   inputShellFocused: {
-    borderColor: colors.babyBlueDeep,
-    backgroundColor: "#FFFFFF",
-    shadowColor: colors.babyBlueDeep,
-    shadowOpacity: 0.14,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 }
+    borderColor: "rgba(241,221,168,0.62)",
+    backgroundColor: "rgba(201,164,95,0.075)",
+    shadowColor: luxury.gold,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.16,
+    shadowRadius: 12,
+    elevation: 3
   },
-  fieldIcon: {
+  inputGlyph: {
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: "#F0F3F6",
     alignItems: "center",
-    justifyContent: "center"
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.055)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.06)"
   },
-  fieldIconFocused: {
-    backgroundColor: "rgba(184,217,236,0.35)"
+  inputGlyphFocused: {
+    backgroundColor: "rgba(201,164,95,0.16)",
+    borderColor: "rgba(241,221,168,0.25)"
   },
-  fieldIconText: {
-    color: "#8995A4",
-    fontSize: 12,
-    fontWeight: "900"
+  inputGlyphText: {
+    color: "rgba(241,221,168,0.65)",
+    fontFamily: fontFamilies.latin,
+    fontSize: 11,
+    fontWeight: "800"
   },
-  fieldIconTextFocused: {
-    color: colors.ink
+  inputGlyphTextFocused: {
+    color: luxury.goldPale
   },
   input: {
     flex: 1,
-    minHeight: 50,
+    minWidth: 0,
+    height: 54,
     paddingHorizontal: 12,
     paddingVertical: 0,
-    color: colors.ink,
-    fontSize: 13
+    color: luxury.white,
+    fontSize: 12,
+    fontWeight: "500"
   },
-  passwordInput: {
-    paddingLeft: 8
+  inputLtr: {
+    fontFamily: fontFamilies.latin,
+    writingDirection: "ltr"
+  },
+  inputRtl: {
+    fontFamily: fontFamilies.arabic,
+    writingDirection: "rtl"
   },
   visibilityButton: {
-    minHeight: 38,
-    justifyContent: "center",
-    paddingHorizontal: 5
+    paddingHorizontal: 8,
+    paddingVertical: 7
   },
-  showPassword: {
-    color: colors.redDeep,
-    fontSize: 10,
-    fontWeight: "900"
+  visibilityText: {
+    color: luxury.goldBright,
+    fontFamily: fontFamilies.arabic,
+    fontSize: 9,
+    fontWeight: "600"
   },
-  passwordStrength: {
+  strengthMeta: {
     flexDirection: "row-reverse",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 1
+    marginTop: -7
   },
-  strengthBars: {
-    flexDirection: "row",
-    gap: 4
+  strengthCaption: {
+    color: "rgba(231,228,220,0.52)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 9
   },
-  strengthBar: {
-    width: 28,
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: "#E7EBF0"
-  },
-  strengthLow: {
-    backgroundColor: colors.red
-  },
-  strengthMedium: {
-    backgroundColor: colors.gold
-  },
-  strengthHigh: {
-    backgroundColor: colors.success
-  },
-  strengthText: {
-    color: colors.muted,
+  strengthLabel: {
+    color: luxury.goldBright,
+    fontFamily: fontFamilies.arabic,
     fontSize: 9,
-    writingDirection: "rtl"
+    fontWeight: "600"
+  },
+  strengthTrack: {
+    flexDirection: "row-reverse",
+    gap: 5,
+    marginTop: -9,
+    marginBottom: 1
+  },
+  strengthSegment: {
+    flex: 1,
+    height: 3,
+    borderRadius: 3,
+    backgroundColor: "rgba(255,255,255,0.10)"
+  },
+  strengthSegmentActive: {
+    backgroundColor: luxury.gold,
+    shadowColor: luxury.gold,
+    shadowOpacity: 0.35,
+    shadowRadius: 5
   },
   termsRow: {
     flexDirection: "row-reverse",
     alignItems: "center",
-    gap: 10,
-    marginTop: -2,
-    marginBottom: 12
+    justifyContent: "flex-start",
+    gap: 9,
+    marginTop: -1
   },
   checkbox: {
-    width: 19,
-    height: 19,
-    borderRadius: 6,
-    borderWidth: 1.3,
-    borderColor: "#C6CED8",
+    width: 18,
+    height: 18,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: "rgba(241,221,168,0.38)",
+    backgroundColor: "rgba(255,255,255,0.035)",
     alignItems: "center",
     justifyContent: "center"
   },
   checkboxChecked: {
-    backgroundColor: colors.red,
-    borderColor: colors.red
+    backgroundColor: luxury.gold,
+    borderColor: luxury.goldBright
   },
-  checkmark: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontWeight: "900",
-    lineHeight: 15
+  checkboxTick: {
+    color: luxury.background,
+    fontFamily: fontFamilies.latin,
+    fontSize: 11,
+    fontWeight: "900"
   },
   termsText: {
-    flex: 1,
-    color: colors.muted,
-    fontSize: 10,
-    textAlign: "right",
-    writingDirection: "rtl"
-  },
-  emailNote: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 7,
-    marginBottom: 11,
-    paddingHorizontal: 2
-  },
-  emailNoteDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.gold
-  },
-  emailNoteText: {
-    color: "#8D98A6",
+    color: "rgba(231,228,220,0.67)",
+    fontFamily: fontFamilies.arabic,
     fontSize: 9,
     writingDirection: "rtl"
   },
-  loginHintRow: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 14
-  },
-  loginHintMark: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.babyBlueDeep
-  },
-  loginHintText: {
-    color: colors.muted,
-    fontSize: 9,
-    writingDirection: "rtl"
-  },
-  errorBox: {
+  errorBanner: {
     flexDirection: "row-reverse",
     alignItems: "center",
     gap: 9,
-    backgroundColor: "#FFF4F4",
-    borderWidth: 1,
-    borderColor: "#F3DADD",
-    borderRadius: 12,
     padding: 11,
-    marginBottom: 12
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(228,124,124,0.28)",
+    backgroundColor: "rgba(228,124,124,0.08)"
   },
-  errorMark: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: "#F7DDE0",
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  errorMarkText: {
-    color: colors.danger,
-    fontSize: 11,
+  errorIcon: {
+    color: luxury.danger,
+    fontFamily: fontFamilies.latin,
+    fontSize: 13,
     fontWeight: "900"
   },
   errorText: {
     flex: 1,
-    color: colors.danger,
+    color: "#F2B1B1",
+    fontFamily: fontFamilies.arabic,
     fontSize: 10,
+    lineHeight: 18,
     textAlign: "right",
-    writingDirection: "rtl",
-    lineHeight: 17
+    writingDirection: "rtl"
   },
   submitButton: {
     borderRadius: 15,
     overflow: "hidden",
-    marginTop: 3
+    marginTop: 1,
+    shadowColor: luxury.gold,
+    shadowOffset: { width: 0, height: 9 },
+    shadowOpacity: 0.24,
+    shadowRadius: 17,
+    elevation: 8
   },
   submitPressed: {
-    opacity: 0.92
+    opacity: 0.94
   },
   submitDisabled: {
-    opacity: 0.72
+    opacity: 0.65
   },
   submitGradient: {
-    minHeight: 55,
+    minHeight: 58,
     paddingHorizontal: 18,
     flexDirection: "row-reverse",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10
+    gap: 11,
+    overflow: "hidden"
+  },
+  submitShine: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    height: 1,
+    backgroundColor: "rgba(255,255,255,0.70)"
   },
   submitText: {
-    color: "#FFFFFF",
-    fontWeight: "900",
-    fontSize: 12,
-    writingDirection: "rtl"
+    color: "#17130D",
+    fontFamily: fontFamilies.arabic,
+    fontWeight: "700",
+    fontSize: 12
   },
   submitArrow: {
-    color: "rgba(255,255,255,0.82)",
-    fontSize: 16,
-    fontWeight: "500"
+    color: "#30230F",
+    fontFamily: fontFamilies.latin,
+    fontSize: 18,
+    fontWeight: "700"
   },
-  loadingRow: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 10
+  securityNote: {
+    color: "rgba(231,228,220,0.38)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 9,
+    lineHeight: 17,
+    textAlign: "center",
+    writingDirection: "rtl",
+    marginTop: -1
   },
-  switchRow: {
-    flexDirection: "row-reverse",
-    justifyContent: "center",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 7,
-    paddingTop: 3
-  },
-  switchHint: {
-    color: colors.muted,
-    fontSize: 10
-  },
-  switchAction: {
-    color: colors.redDeep,
-    fontWeight: "900",
-    fontSize: 10
-  },
-  footer: {
+  authFooter: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
-    marginTop: 22
+    gap: 11,
+    paddingVertical: 2
   },
-  footerRule: {
-    width: 25,
+  authFooterText: {
+    color: "rgba(231,228,220,0.30)",
+    fontFamily: fontFamilies.latin,
+    fontSize: 7,
+    letterSpacing: 1.4,
+    fontWeight: "700"
+  },
+  footerDivider: {
+    width: 3,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: "rgba(201,164,95,0.65)"
+  },
+  visualColumn: {
+    flex: 1.1,
+    maxWidth: 620,
+    minHeight: 620,
+    justifyContent: "center",
+    paddingVertical: 20
+  },
+  visualColumnCompact: {
+    width: "100%",
+    maxWidth: 540,
+    minHeight: 0,
+    paddingVertical: 4,
+    alignItems: "center"
+  },
+  visualTopline: {
+    alignItems: "flex-end",
+    width: "100%"
+  },
+  visualEyebrow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    marginBottom: 17
+  },
+  visualEyebrowDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: luxury.goldBright,
+    shadowColor: luxury.gold,
+    shadowOpacity: 0.9,
+    shadowRadius: 7
+  },
+  visualEyebrowText: {
+    color: "rgba(241,221,168,0.68)",
+    fontFamily: fontFamilies.latin,
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 2.2
+  },
+  visualTitle: {
+    color: luxury.white,
+    fontFamily: fontFamilies.arabic,
+    fontSize: 43,
+    lineHeight: 64,
+    fontWeight: "700",
+    textAlign: "right",
+    writingDirection: "rtl",
+    letterSpacing: -0.5
+  },
+  visualTitleGold: {
+    color: luxury.goldBright
+  },
+  visualDescription: {
+    maxWidth: 470,
+    color: "rgba(231,228,220,0.61)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 13,
+    lineHeight: 25,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginTop: 10
+  },
+  artStage: {
+    width: 350,
+    height: 350,
+    alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "center",
+    marginVertical: 8
+  },
+  artStageCompact: {
+    width: 170,
+    height: 170,
+    marginVertical: -2
+  },
+  artOuterOrbit: {
+    position: "absolute",
+    width: 318,
+    height: 318,
+    borderRadius: 159,
+    borderWidth: 1,
+    borderColor: "rgba(241,221,168,0.20)",
+    borderStyle: "dashed"
+  },
+  artInnerOrbit: {
+    position: "absolute",
+    width: 252,
+    height: 252,
+    borderRadius: 126,
+    borderWidth: 1,
+    borderColor: "rgba(241,221,168,0.16)"
+  },
+  artOrbitDotTop: {
+    position: "absolute",
+    top: 39,
+    right: 64,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: luxury.goldBright,
+    shadowColor: luxury.gold,
+    shadowOpacity: 0.9,
+    shadowRadius: 11
+  },
+  artOrbitDotBottom: {
+    position: "absolute",
+    bottom: 31,
+    left: 72,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: luxury.gold,
+    shadowColor: luxury.gold,
+    shadowOpacity: 0.9,
+    shadowRadius: 8
+  },
+  artOrbitDotSide: {
+    position: "absolute",
+    left: 22,
+    top: 140,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: "#FFFFFF",
+    opacity: 0.7
+  },
+  artInnerDot: {
+    position: "absolute",
+    top: 28,
+    right: 43,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "rgba(255,255,255,0.85)"
+  },
+  artGlow: {
+    position: "absolute",
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    backgroundColor: "rgba(201,164,95,0.12)"
+  },
+  artCore: {
+    width: 184,
+    height: 184,
+    borderRadius: 92,
+    borderWidth: 1,
+    borderColor: "rgba(241,221,168,0.45)",
+    padding: 1,
+    shadowColor: luxury.gold,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.25,
+    shadowRadius: 30,
+    elevation: 10
+  },
+  artCoreInset: {
+    flex: 1,
+    borderRadius: 91,
+    backgroundColor: "rgba(9,10,13,0.90)",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.10)"
+  },
+  artCoreWord: {
+    color: luxury.goldPale,
+    fontFamily: fontFamilies.latin,
+    fontSize: 30,
+    fontWeight: "800",
+    letterSpacing: 6,
+    marginTop: 9,
+    marginLeft: 6
+  },
+  artCoreRule: {
+    width: 42,
     height: 1,
-    backgroundColor: "rgba(117,128,146,0.25)"
+    backgroundColor: luxury.gold,
+    marginTop: 9,
+    marginBottom: 7
   },
-  footerText: {
-    color: "#98A2AF",
+  artCoreCaption: {
+    color: "rgba(241,221,168,0.48)",
+    fontFamily: fontFamilies.latin,
+    fontSize: 5,
+    fontWeight: "700",
+    letterSpacing: 1.3
+  },
+  floatingGlass: {
+    position: "absolute",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(241,221,168,0.22)",
+    backgroundColor: "rgba(17,19,24,0.66)",
+    overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.25,
+    shadowRadius: 15
+  },
+  floatingGlassTop: {
+    top: 46,
+    right: -4
+  },
+  floatingGlassBottom: {
+    bottom: 43,
+    left: 0
+  },
+  floatingIcon: {
+    width: 29,
+    height: 29,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(201,164,95,0.17)",
+    borderWidth: 1,
+    borderColor: "rgba(241,221,168,0.22)"
+  },
+  floatingIconText: {
+    color: luxury.goldBright,
+    fontSize: 13
+  },
+  floatingLabel: {
+    color: "rgba(241,221,168,0.56)",
+    fontFamily: fontFamilies.latin,
+    fontSize: 6,
+    fontWeight: "800",
+    letterSpacing: 1.3
+  },
+  floatingValue: {
+    color: luxury.white,
+    fontFamily: fontFamilies.latin,
     fontSize: 9,
     fontWeight: "700",
-    textAlign: "center",
+    marginTop: 3
+  },
+  onlineIndicator: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "#8BC5A7",
+    shadowColor: "#8BC5A7",
+    shadowOpacity: 0.9,
+    shadowRadius: 6
+  },
+  visualFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderTopColor: "rgba(241,221,168,0.13)",
+    paddingTop: 17,
+    gap: 13
+  },
+  visualFooterBig: {
+    color: "rgba(241,221,168,0.34)",
+    fontFamily: fontFamilies.latin,
+    fontSize: 26,
+    fontWeight: "300"
+  },
+  visualFooterCopy: {
+    flex: 1,
+    gap: 4
+  },
+  visualFooterTitle: {
+    color: "rgba(241,221,168,0.73)",
+    fontFamily: fontFamilies.latin,
+    fontSize: 7,
+    fontWeight: "800",
+    letterSpacing: 1.5
+  },
+  visualFooterText: {
+    color: "rgba(231,228,220,0.48)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 9,
+    textAlign: "right",
     writingDirection: "rtl"
+  },
+  visualFooterStar: {
+    width: 31,
+    height: 31,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(241,221,168,0.24)",
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  visualFooterStarText: {
+    color: luxury.goldBright,
+    fontSize: 13
   }
 });
