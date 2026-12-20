@@ -31,7 +31,7 @@ interface SessionRecord extends QueryResultRow {
   display_name: string;
 }
 
-interface PublicUser {
+export interface PublicUser {
   id: string;
   email: string;
   displayName: string;
