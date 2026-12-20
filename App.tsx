@@ -32,6 +32,16 @@ import {
   readRefreshToken,
   saveRefreshToken
 } from "./src/auth/sessionStorage";
+import { useFonts } from "expo-font";
+import { IBMPlexSansArabic_400Regular } from "@expo-google-fonts/ibm-plex-sans-arabic/400Regular";
+import { IBMPlexSansArabic_500Medium } from "@expo-google-fonts/ibm-plex-sans-arabic/500Medium";
+import { IBMPlexSansArabic_600SemiBold } from "@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold";
+import { IBMPlexSansArabic_700Bold } from "@expo-google-fonts/ibm-plex-sans-arabic/700Bold";
+import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
+import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
+import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
+import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
+import { Manrope_800ExtraBold } from "@expo-google-fonts/manrope/800ExtraBold";
 import { colors } from "./src/theme";
 
 type SessionStatus = "checking" | "signed-out" | "signed-in" | "unavailable";
@@ -73,6 +83,17 @@ function SessionUnavailable({
 }
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    IBMPlexArabicRegular: IBMPlexSansArabic_400Regular,
+    IBMPlexArabicMedium: IBMPlexSansArabic_500Medium,
+    IBMPlexArabicSemiBold: IBMPlexSansArabic_600SemiBold,
+    IBMPlexArabicBold: IBMPlexSansArabic_700Bold,
+    ManropeRegular: Manrope_400Regular,
+    ManropeMedium: Manrope_500Medium,
+    ManropeSemiBold: Manrope_600SemiBold,
+    ManropeBold: Manrope_700Bold,
+    ManropeExtraBold: Manrope_800ExtraBold
+  });
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>("checking");
   const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -232,16 +253,17 @@ export default function App() {
     setSessionStatus("signed-out");
   }, []);
 
-  const showingIntro = !introFinished || sessionStatus === "checking";
+  const typographyReady = fontsLoaded || Boolean(fontError);
+  const showingIntro = !introFinished || sessionStatus === "checking" || !typographyReady;
   const needsProfileSetup = !profile || !profile.onboardingCompleted;
 
   return (
     <>
-      <StatusBar style={showingIntro ? "light" : "dark"} />
+      <StatusBar style={showingIntro || sessionStatus === "signed-out" ? "light" : "dark"} />
       {showingIntro ? (
         <IntroScreen
           onComplete={() => setIntroFinished(true)}
-          checking={introFinished && sessionStatus === "checking"}
+          checking={introFinished && (sessionStatus === "checking" || !typographyReady)}
         />
       ) : sessionStatus === "unavailable" ? (
         <SessionUnavailable
