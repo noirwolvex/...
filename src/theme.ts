@@ -39,8 +39,15 @@ export const luxury = {
 } as const;
 
 export const fontFamilies = {
-  arabic: "IBMPlexSansArabic",
-  latin: "Manrope"
+  arabic: "IBMPlexArabicRegular",
+  arabicMedium: "IBMPlexArabicMedium",
+  arabicSemiBold: "IBMPlexArabicSemiBold",
+  arabicBold: "IBMPlexArabicBold",
+  latin: "ManropeRegular",
+  latinMedium: "ManropeMedium",
+  latinSemiBold: "ManropeSemiBold",
+  latinBold: "ManropeBold",
+  latinExtraBold: "ManropeExtraBold"
 } as const;
 
 export const radii = {
