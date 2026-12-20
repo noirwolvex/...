@@ -676,7 +676,7 @@ export function AuthScreen({ onSubmit }: Props) {
                     <View style={styles.visualEyebrowDot} />
                     <Text style={styles.visualEyebrowText}>A NEW SOCIAL STANDARD</Text>
                   </View>
-                  <Text style={styles.visualTitle}>
+                  <Text style={[styles.visualTitle, !isWide && styles.visualTitleCompact]}>
                     مكانك بين{"\n"}
                     <Text style={styles.visualTitleGold}>الأشخاص الذين يشبهونك.</Text>
                   </Text>
@@ -699,7 +699,7 @@ export function AuthScreen({ onSubmit }: Props) {
                   </Animated.View>
                   <Animated.View style={[
                     styles.artInnerOrbit,
-                    { transform: [{ rotate: Animated.multiply(ringRotation, -1) }] }
+                    { transform: [{ rotate: reverseOrbitAngle }] }
                   ]}>
                     <View style={styles.artInnerDot} />
                   </Animated.View>
