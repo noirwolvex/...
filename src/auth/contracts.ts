@@ -37,27 +37,14 @@ export type AuthSession = {
   user: AuthUser;
 };
 
-export type RegistrationPending = {
-  verificationRequired: true;
-  email: string;
-  message: string;
-};
-
 export type SignInInput = {
   email: string;
   password: string;
 };
 
-/** Registration sends only the mailbox address. Credentials stay on-device
- * until the user submits the one-time code to complete verification.
- */
+/** Direct signup; email ownership verification is postponed. */
 export type SignUpInput = {
   email: string;
-};
-
-export type VerifyEmailInput = {
-  email: string;
-  code: string;
   displayName: string;
   password: string;
   acceptedTerms: true;
