@@ -1,11 +1,9 @@
 import type {
   AuthSession,
   CurrentAccountResponse,
-  RegistrationPending,
   SaveProfileInput,
   SignInInput,
   SignUpInput,
-  VerifyEmailInput
 } from "./contracts";
 
 const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
@@ -116,16 +114,8 @@ export function signIn(input: SignInInput): Promise<AuthSession> {
   return postAuthSession("/v1/auth/login", input);
 }
 
-export function signUp(input: SignUpInput): Promise<RegistrationPending> {
-  return send<RegistrationPending>("/v1/auth/register", "POST", input);
-}
-
-export function verifyEmail(input: VerifyEmailInput): Promise<AuthSession> {
-  return postAuthSession("/v1/auth/verify-email", input);
-}
-
-export function resendVerification(email: string): Promise<{ message: string }> {
-  return send<{ message: string }>("/v1/auth/resend-verification", "POST", { email });
+export function signUp(input: SignUpInput): Promise<AuthSession> {
+  return postAuthSession("/v1/auth/register", input);
 }
 
 let refreshInFlight: { token: string; promise: Promise<AuthSession> } | null = null;
