@@ -1320,6 +1320,10 @@ const styles = StyleSheet.create({
   visualTitleGold: {
     color: luxury.goldBright
   },
+  visualTitleCompact: {
+    fontSize: 28,
+    lineHeight: 41
+  },
   visualDescription: {
     maxWidth: 470,
     color: "rgba(231,228,220,0.61)",
@@ -1339,8 +1343,8 @@ const styles = StyleSheet.create({
     marginVertical: 8
   },
   artStageCompact: {
-    width: 170,
-    height: 170,
+    width: 320,
+    height: 300,
     marginVertical: -2
   },
   artOuterOrbit: {
