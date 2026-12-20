@@ -70,3 +70,17 @@ jobs:
 
           cat /tmp/social-platform-api.log
           exit 1
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.2
+      - name: Install mobile dependencies
+        run: npm install
+      - name: TypeScript check for mobile app
+        run: npm run typecheck
