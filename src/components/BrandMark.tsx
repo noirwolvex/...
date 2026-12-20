@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     gap: 1
   },
   wordmark: {
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinExtraBold,
     fontSize: 17,
     fontWeight: "800",
     letterSpacing: 3.2
