@@ -64,7 +64,6 @@ function Field({
         selectionColor={colors.red}
         style={styles.input}
         textAlign="right"
-        writingDirection="rtl"
         returnKeyType="next"
       />
     </View>
@@ -232,7 +231,6 @@ export function AuthScreen({ onSubmit }: Props) {
                   selectionColor={colors.red}
                   style={[styles.input, styles.passwordInput]}
                   textAlign="right"
-                  writingDirection="rtl"
                 />
                 <Pressable
                   onPress={() => setShowPassword((value) => !value)}
