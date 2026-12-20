@@ -122,7 +122,7 @@ export function AuthScreen({ onSubmit }: Props) {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [tabWidth, setTabWidth] = useState(0);
 
-  const backgroundRef = useRef<View | null>(null);
+  const backgroundRef = useRef<React.ElementRef<typeof View> | null>(null);
   const brandEntry = useRef(new Animated.Value(0)).current;
   const heroEntry = useRef(new Animated.Value(0)).current;
   const panelEntry = useRef(new Animated.Value(0)).current;
@@ -793,7 +793,7 @@ const styles = StyleSheet.create({
     paddingVertical: 18
   },
   backgroundGrid: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",\n    top: 0,\n    right: 0,\n    bottom: 0,\n    left: 0,
     opacity: 0.16,
     borderTopWidth: 1,
     borderBottomWidth: 1,
