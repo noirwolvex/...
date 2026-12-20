@@ -36,7 +36,7 @@ async function bootstrap(): Promise<void> {
 
   app.enableCors({
     credentials: true,
-    origin: (origin, callback) => {
+    origin: (origin: string | undefined, callback: (error: Error | null, allow?: boolean | string | RegExp | Array<string | RegExp>) => void) => {
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
         return;

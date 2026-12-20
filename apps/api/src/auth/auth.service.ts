@@ -2,8 +2,8 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpException,
   Injectable,
-  TooManyRequestsException,
   UnauthorizedException
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -169,7 +169,7 @@ export class AuthService {
     });
 
     if (result.error === "attempt-limit") {
-      throw new TooManyRequestsException("تجاوزت عدد محاولات التحقق. اطلب رمزاً جديداً.");
+      throw new HttpException("تجاوزت عدد محاولات التحقق. اطلب رمزاً جديداً.", 429);
     }
     if (result.error === "expired") {
       throw new BadRequestException("انتهت صلاحية الرمز. اطلب رمز تحقق جديداً.");
