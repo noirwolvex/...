@@ -887,7 +887,7 @@ const styles = StyleSheet.create({
   },
   regionText: {
     color: "rgba(241,221,168,0.76)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 8,
     fontWeight: "800",
     letterSpacing: 1.4
@@ -937,7 +937,7 @@ const styles = StyleSheet.create({
   },
   panelEyebrow: {
     color: luxury.goldBright,
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 8,
     fontWeight: "800",
     letterSpacing: 1.8
@@ -949,14 +949,14 @@ const styles = StyleSheet.create({
   },
   panelIndex: {
     color: "rgba(241,221,168,0.48)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinSemiBold,
     fontSize: 9,
     fontWeight: "700",
     letterSpacing: 1.2
   },
   panelTitle: {
     color: luxury.white,
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicBold,
     fontSize: 30,
     lineHeight: 44,
     fontWeight: "700",
@@ -1010,7 +1010,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     color: "rgba(231,228,220,0.48)",
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 11,
     fontWeight: "600"
   },
@@ -1023,7 +1023,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     color: "rgba(248,246,239,0.88)",
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 11,
     fontWeight: "600",
     textAlign: "right",
@@ -1065,7 +1065,7 @@ const styles = StyleSheet.create({
   },
   inputGlyphText: {
     color: "rgba(241,221,168,0.65)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 11,
     fontWeight: "800"
   },
@@ -1083,7 +1083,7 @@ const styles = StyleSheet.create({
     fontWeight: "500"
   },
   inputLtr: {
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinMedium,
     writingDirection: "ltr"
   },
   inputRtl: {
@@ -1096,7 +1096,7 @@ const styles = StyleSheet.create({
   },
   visibilityText: {
     color: luxury.goldBright,
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 9,
     fontWeight: "600"
   },
@@ -1113,7 +1113,7 @@ const styles = StyleSheet.create({
   },
   strengthLabel: {
     color: luxury.goldBright,
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 9,
     fontWeight: "600"
   },
@@ -1158,7 +1158,7 @@ const styles = StyleSheet.create({
   },
   checkboxTick: {
     color: luxury.background,
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 11,
     fontWeight: "900"
   },
@@ -1180,7 +1180,7 @@ const styles = StyleSheet.create({
   },
   errorIcon: {
     color: luxury.danger,
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 13,
     fontWeight: "900"
   },
@@ -1228,13 +1228,13 @@ const styles = StyleSheet.create({
   },
   submitText: {
     color: "#17130D",
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicBold,
     fontWeight: "700",
     fontSize: 12
   },
   submitArrow: {
     color: "#30230F",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 18,
     fontWeight: "700"
   },
@@ -1256,7 +1256,7 @@ const styles = StyleSheet.create({
   },
   authFooterText: {
     color: "rgba(231,228,220,0.30)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 7,
     letterSpacing: 1.4,
     fontWeight: "700"
@@ -1302,14 +1302,14 @@ const styles = StyleSheet.create({
   },
   visualEyebrowText: {
     color: "rgba(241,221,168,0.68)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 8,
     fontWeight: "800",
     letterSpacing: 2.2
   },
   visualTitle: {
     color: luxury.white,
-    fontFamily: fontFamilies.arabic,
+    fontFamily: fontFamilies.arabicBold,
     fontSize: 43,
     lineHeight: 64,
     fontWeight: "700",
@@ -1434,7 +1434,7 @@ const styles = StyleSheet.create({
   },
   artCoreWord: {
     color: luxury.goldPale,
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinExtraBold,
     fontSize: 30,
     fontWeight: "800",
     letterSpacing: 6,
@@ -1450,7 +1450,7 @@ const styles = StyleSheet.create({
   },
   artCoreCaption: {
     color: "rgba(241,221,168,0.48)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 5,
     fontWeight: "700",
     letterSpacing: 1.3
@@ -1496,14 +1496,14 @@ const styles = StyleSheet.create({
   },
   floatingLabel: {
     color: "rgba(241,221,168,0.56)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 6,
     fontWeight: "800",
     letterSpacing: 1.3
   },
   floatingValue: {
     color: luxury.white,
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 9,
     fontWeight: "700",
     marginTop: 3
@@ -1537,7 +1537,7 @@ const styles = StyleSheet.create({
   },
   visualFooterTitle: {
     color: "rgba(241,221,168,0.73)",
-    fontFamily: fontFamilies.latin,
+    fontFamily: fontFamilies.latinBold,
     fontSize: 7,
     fontWeight: "800",
     letterSpacing: 1.5
