@@ -1,0 +1,239 @@
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View
+} from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { AuthScreen, type AuthFormValues } from "./src/screens/AuthScreen";
+import { HomeScreen } from "./src/screens/HomeScreen";
+import { IntroScreen } from "./src/screens/IntroScreen";
+import {
+  AuthApiError,
+  refreshSession,
+  revokeSession,
+  signIn,
+  signUp
+} from "./src/auth/authApi";
+import type { AuthUser } from "./src/auth/contracts";
+import {
+  clearRefreshToken,
+  readRefreshToken,
+  saveRefreshToken
+} from "./src/auth/sessionStorage";
+import { colors } from "./src/theme";
+
+type SessionStatus = "checking" | "signed-out" | "signed-in" | "unavailable";
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error
+    ? error.message
+    : "تعذر التحقق من الجلسة. حاول مرة أخرى.";
+}
+
+function SessionUnavailable({
+  message,
+  onRetry
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <SafeAreaView style={styles.retryRoot} edges={["top", "bottom"]}>
+      <StatusBar style="dark" />
+      <View style={styles.retryCard}>
+        <View style={styles.retryIcon}>
+          <Text style={styles.retryIconText}>!</Text>
+        </View>
+        <Text style={styles.retryTitle}>تعذر التحقق من جلستك</Text>
+        <Text style={styles.retryBody}>{message}</Text>
+        <Text style={styles.retryHint}>
+          لم نحذف جلسة حسابك. أعد الاتصال بالإنترنت ثم حاول مجدداً.
+        </Text>
+        <Pressable
+          onPress={onRetry}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.retryButton, pressed && styles.retryPressed]}
+        >
+          <Text style={styles.retryButtonText}>إعادة المحاولة</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+export default function App() {
+  const [sessionStatus, setSessionStatus] = useState<SessionStatus>("checking");
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [introFinished, setIntroFinished] = useState(false);
+  const [restoreError, setRestoreError] = useState("");
+
+  const restoreExistingSession = useCallback(async () => {
+    setSessionStatus("checking");
+    setRestoreError("");
+
+    try {
+      const storedRefreshToken = await readRefreshToken();
+      if (!storedRefreshToken) {
+        setUser(null);
+        setSessionStatus("signed-out");
+        return;
+      }
+
+      const session = await refreshSession(storedRefreshToken);
+      await saveRefreshToken(session.refreshToken);
+      setUser(session.user);
+      setSessionStatus("signed-in");
+    } catch (error) {
+      if (error instanceof AuthApiError && (error.status === 401 || error.status === 403)) {
+        await clearRefreshToken();
+        setUser(null);
+        setSessionStatus("signed-out");
+        return;
+      }
+
+      // Keep the refresh token when the server is unreachable.
+      // A temporary network problem must not force a user to sign in again.
+      setRestoreError(errorMessage(error));
+      setSessionStatus("unavailable");
+    }
+  }, []);
+
+  useEffect(() => {
+    void restoreExistingSession();
+  }, [restoreExistingSession]);
+
+  const handleAuthentication = useCallback(async (values: AuthFormValues) => {
+    const session =
+      values.mode === "sign-up"
+        ? await signUp({
+            displayName: values.displayName ?? "",
+            email: values.email,
+            password: values.password,
+            acceptedTerms: true
+          })
+        : await signIn({
+            email: values.email,
+            password: values.password
+          });
+
+    await saveRefreshToken(session.refreshToken);
+    setUser(session.user);
+    setSessionStatus("signed-in");
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    const refreshToken = await readRefreshToken();
+    if (refreshToken) {
+      try {
+        await revokeSession(refreshToken);
+      } catch {
+        // Local sign-out must still complete if the server is unavailable.
+      }
+    }
+
+    await clearRefreshToken();
+    setUser(null);
+    setSessionStatus("signed-out");
+  }, []);
+
+  const showingIntro = !introFinished || sessionStatus === "checking";
+
+  return (
+    <>
+      <StatusBar style={showingIntro ? "light" : "dark"} />
+      {showingIntro ? (
+        <IntroScreen
+          onComplete={() => setIntroFinished(true)}
+          checking={introFinished && sessionStatus === "checking"}
+        />
+      ) : sessionStatus === "unavailable" ? (
+        <SessionUnavailable
+          message={restoreError}
+          onRetry={() => void restoreExistingSession()}
+        />
+      ) : sessionStatus === "signed-in" && user ? (
+        <HomeScreen user={user} onSignOut={() => void handleSignOut()} />
+      ) : (
+        <AuthScreen onSubmit={handleAuthentication} />
+      )}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  retryRoot: {
+    flex: 1,
+    backgroundColor: colors.canvas,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24
+  },
+  retryCard: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: "#FFFFFF",
+    padding: 24,
+    borderRadius: 24,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: colors.line
+  },
+  retryIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#FFF1F1",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 18
+  },
+  retryIconText: {
+    color: colors.danger,
+    fontWeight: "900",
+    fontSize: 22
+  },
+  retryTitle: {
+    color: colors.ink,
+    fontWeight: "800",
+    fontSize: 19,
+    textAlign: "center",
+    writingDirection: "rtl",
+    marginBottom: 10
+  },
+  retryBody: {
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 20,
+    textAlign: "center",
+    writingDirection: "rtl"
+  },
+  retryHint: {
+    color: colors.success,
+    fontSize: 11,
+    lineHeight: 19,
+    textAlign: "center",
+    writingDirection: "rtl",
+    marginTop: 12
+  },
+  retryButton: {
+    backgroundColor: colors.ink,
+    borderRadius: 13,
+    paddingVertical: 14,
+    paddingHorizontal: 26,
+    minWidth: 180,
+    alignItems: "center",
+    marginTop: 22
+  },
+  retryPressed: {
+    opacity: 0.82
+  },
+  retryButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "800",
+    fontSize: 12,
+    writingDirection: "rtl"
+  }
+});

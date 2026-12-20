@@ -1,0 +1,80 @@
+import type { AuthSession, SignInInput, SignUpInput } from "./contracts";
+
+const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
+
+export class AuthApiError extends Error {
+  readonly status: number | undefined;
+
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = "AuthApiError";
+    this.status = status;
+  }
+}
+
+type ApiErrorBody = {
+  message?: unknown;
+  error?: unknown;
+};
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  if (!API_BASE_URL) {
+    throw new AuthApiError(
+      "خادم الحسابات غير مربوط بعد. أضف عنوان API في ملف البيئة بعد تجهيز الخادم."
+    );
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(API_BASE_URL + path, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+  } catch {
+    throw new AuthApiError("تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم حاول مجدداً.");
+  }
+
+  const payload = (await response.json().catch(() => null)) as ApiErrorBody | null;
+
+  if (!response.ok) {
+    const serverMessage =
+      typeof payload?.message === "string"
+        ? payload.message
+        : Array.isArray(payload?.message)
+          ? payload.message.join("، ")
+          : typeof payload?.error === "string"
+            ? payload.error
+            : "";
+
+    throw new AuthApiError(
+      serverMessage || "لم تكتمل العملية. تحقق من البيانات وحاول مرة أخرى.",
+      response.status
+    );
+  }
+
+  if (!payload || typeof payload !== "object") {
+    throw new AuthApiError("استجابة الخادم غير صالحة. حاول مرة أخرى.");
+  }
+
+  return payload as T;
+}
+
+export function signIn(input: SignInInput): Promise<AuthSession> {
+  return post<AuthSession>("/v1/auth/login", input);
+}
+
+export function signUp(input: SignUpInput): Promise<AuthSession> {
+  return post<AuthSession>("/v1/auth/register", input);
+}
+
+export function refreshSession(refreshToken: string): Promise<AuthSession> {
+  return post<AuthSession>("/v1/auth/refresh", { refreshToken });
+}
+
+export async function revokeSession(refreshToken: string): Promise<void> {
+  await post<{ success: boolean }>("/v1/auth/logout", { refreshToken });
+}

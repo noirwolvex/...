@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "New Social Platform",
+    "slug": "new-social-platform",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "scheme": "socialplatform",
+    "splash": {
+      "backgroundColor": "#10141D",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.noirwolvex.socialplatform",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.noirwolvex.socialplatform",
+      "adaptiveIcon": {
+        "backgroundColor": "#10141D"
+      }
+    },
+    "plugins": [
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true
+        }
+      ]
+    ]
+  }
+}
