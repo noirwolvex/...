@@ -36,6 +36,7 @@ type FieldProps = {
   secureTextEntry?: boolean;
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
   textContentType?: "name" | "emailAddress" | "password" | "newPassword";
+  maxLength?: number;
 };
 
 function Field({
@@ -46,7 +47,8 @@ function Field({
   keyboardType = "default",
   secureTextEntry = false,
   autoCapitalize = "sentences",
-  textContentType
+  textContentType,
+  maxLength
 }: FieldProps) {
   return (
     <View style={styles.field}>
@@ -61,10 +63,10 @@ function Field({
         autoCapitalize={autoCapitalize}
         autoCorrect={false}
         textContentType={textContentType}
+        maxLength={maxLength}
         selectionColor={colors.red}
         style={styles.input}
         textAlign="right"
-        writingDirection="rtl"
         returnKeyType="next"
       />
     </View>
@@ -103,8 +105,8 @@ export function AuthScreen({ onSubmit }: Props) {
       return;
     }
 
-    if (password.length < 8) {
-      setError("يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.");
+    if (password.length < 8 || password.length > 128) {
+      setError("يجب أن تتكون كلمة المرور من 8 إلى 128 حرفاً.");
       return;
     }
 
@@ -204,6 +206,7 @@ export function AuthScreen({ onSubmit }: Props) {
                 onChangeText={setDisplayName}
                 placeholder="كيف سيعرفك المجتمع؟"
                 textContentType="name"
+                maxLength={40}
               />
             )}
 
@@ -212,6 +215,7 @@ export function AuthScreen({ onSubmit }: Props) {
               value={email}
               onChangeText={setEmail}
               placeholder="name@example.com"
+              maxLength={254}
               keyboardType="email-address"
               autoCapitalize="none"
               textContentType="emailAddress"
@@ -229,10 +233,10 @@ export function AuthScreen({ onSubmit }: Props) {
                   autoCapitalize="none"
                   autoCorrect={false}
                   textContentType={isSignUp ? "newPassword" : "password"}
+                  maxLength={128}
                   selectionColor={colors.red}
                   style={[styles.input, styles.passwordInput]}
                   textAlign="right"
-                  writingDirection="rtl"
                 />
                 <Pressable
                   onPress={() => setShowPassword((value) => !value)}
@@ -256,6 +260,7 @@ export function AuthScreen({ onSubmit }: Props) {
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                   textContentType="newPassword"
+                  maxLength={128}
                 />
                 <Pressable
                   onPress={() => setAcceptedTerms((value) => !value)}
