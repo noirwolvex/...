@@ -207,7 +207,7 @@ export function AuthScreen({ onSubmit }: Props) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       setError("يرجى إدخال بريد إلكتروني صحيح.");
       return;
     }
