@@ -509,9 +509,8 @@ export function AuthScreen({ onSubmit }: Props) {
                         textContentType={isSignUp ? "newPassword" : "password"}
                         maxLength={128}
                         selectionColor={colors.red}
-                        style={[styles.input, styles.passwordInput]}
+                        style={[styles.input, styles.passwordInput, { writingDirection: "ltr" }]}
                         textAlign="left"
-                        writingDirection="ltr"
                         textAlignVertical="center"
                         returnKeyType={isSignUp ? "next" : "done"}
                         onFocus={() => setFocusedField("password")}
