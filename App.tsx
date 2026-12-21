@@ -6,6 +6,8 @@ import {
   View
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { LinearGradient } from "expo-linear-gradient";
+import { AmbientGeometry } from "./src/components/AmbientGeometry";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthScreen, type AuthFormValues } from "./src/screens/AuthScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
@@ -42,7 +44,7 @@ import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
 import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
 import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
 import { Manrope_800ExtraBold } from "@expo-google-fonts/manrope/800ExtraBold";
-import { colors } from "./src/theme";
+import { colors, fontFamilies, luxury } from "./src/theme";
 
 type SessionStatus = "checking" | "signed-out" | "signed-in" | "unavailable";
 function errorMessage(error: unknown): string {
@@ -60,7 +62,12 @@ function SessionUnavailable({
 }) {
   return (
     <SafeAreaView style={styles.retryRoot} edges={["top", "bottom"]}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
+      <LinearGradient
+        colors={["#030205", "#08060A", "#030205"] as const}
+        style={StyleSheet.absoluteFill}
+      />
+      <AmbientGeometry />
       <View style={styles.retryCard}>
         <View style={styles.retryIcon}>
           <Text style={styles.retryIconText}>!</Text>
@@ -259,7 +266,7 @@ export default function App() {
 
   return (
     <>
-      <StatusBar style={showingIntro || sessionStatus === "signed-out" ? "light" : "dark"} />
+      <StatusBar style="light" />
       {showingIntro ? (
         <IntroScreen
           onComplete={() => setIntroFinished(true)}
@@ -296,7 +303,7 @@ export default function App() {
 const styles = StyleSheet.create({
   retryRoot: {
     flex: 1,
-    backgroundColor: colors.canvas,
+    backgroundColor: luxury.background,
     alignItems: "center",
     justifyContent: "center",
     padding: 24
@@ -304,18 +311,18 @@ const styles = StyleSheet.create({
   retryCard: {
     width: "100%",
     maxWidth: 420,
-    backgroundColor: "#FFFFFF",
-    padding: 24,
+    backgroundColor: "rgba(13,8,15,0.95)",
+    padding: 28,
     borderRadius: 24,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: colors.line
+    borderColor: "rgba(242,212,119,0.22)"
   },
   retryIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "#FFF1F1",
+    backgroundColor: "rgba(131,27,66,0.24)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 18
@@ -327,29 +334,32 @@ const styles = StyleSheet.create({
   },
   retryTitle: {
     color: colors.ink,
+    fontFamily: fontFamilies.arabicBold,
     fontWeight: "800",
-    fontSize: 19,
+    fontSize: 21,
     textAlign: "center",
     writingDirection: "rtl",
     marginBottom: 10
   },
   retryBody: {
     color: colors.muted,
-    fontSize: 12,
+    fontFamily: fontFamilies.arabic,
+    fontSize: 13,
     lineHeight: 20,
     textAlign: "center",
     writingDirection: "rtl"
   },
   retryHint: {
     color: colors.success,
-    fontSize: 11,
+    fontFamily: fontFamilies.arabicMedium,
+    fontSize: 12,
     lineHeight: 19,
     textAlign: "center",
     writingDirection: "rtl",
     marginTop: 12
   },
   retryButton: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.redDeep,
     borderRadius: 13,
     paddingVertical: 14,
     paddingHorizontal: 26,
@@ -361,9 +371,10 @@ const styles = StyleSheet.create({
     opacity: 0.82
   },
   retryButtonText: {
-    color: "#FFFFFF",
+    color: luxury.goldBright,
+    fontFamily: fontFamilies.arabicBold,
     fontWeight: "800",
-    fontSize: 12,
+    fontSize: 13,
     writingDirection: "rtl"
   }
 });
