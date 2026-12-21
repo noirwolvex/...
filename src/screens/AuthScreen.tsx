@@ -18,7 +18,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandMark } from "../components/BrandMark";
 import type { AuthMode } from "../auth/contracts";
-import { fontFamilies, luxury, radii, spacing } from "../theme";
+import { fontFamilies, luxury, radii } from "../theme";
 
 export type AuthFormValues = {
   mode: AuthMode;
@@ -570,7 +570,7 @@ export function AuthScreen({ onSubmit }: Props) {
                   <View style={styles.visualEyebrowRule} />
                 </View>
 
-                <Text style={styles.visualTitle}>
+                <Text style={[styles.visualTitle, !isWide && styles.visualTitleCompact]}>
                   العلاقات تبدأ
                   {"\n"}
                   <Text style={styles.visualTitleAccent}>من الأشياء التي تجمعنا.</Text>
@@ -1014,6 +1014,10 @@ const styles = StyleSheet.create({
     lineHeight: 76,
     textAlign: "right",
     writingDirection: "rtl"
+  },
+  visualTitleCompact: {
+    fontSize: 35,
+    lineHeight: 56
   },
   visualTitleAccent: {
     color: luxury.goldBright
