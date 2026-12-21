@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from "react";
-import { Animated, Easing, Platform, StyleSheet, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from "react-native";
 
 const useNativeDriver = Platform.OS !== "web";
 
@@ -11,8 +11,33 @@ export function AmbientGeometry() {
   const float = useRef(new Animated.Value(0)).current;
   const rotation = useRef(new Animated.Value(0)).current;
   const breathe = useRef(new Animated.Value(0)).current;
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (mounted) setReduceMotion(enabled);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      setReduceMotion
+    );
+    return () => {
+      mounted = false;
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      float.setValue(0);
+      rotation.setValue(0);
+      breathe.setValue(0);
+      return;
+    }
+
     const floating = Animated.loop(
       Animated.sequence([
         Animated.timing(float, {
@@ -63,7 +88,7 @@ export function AmbientGeometry() {
       spinning.stop();
       breathing.stop();
     };
-  }, [breathe, float, rotation]);
+  }, [breathe, float, reduceMotion, rotation]);
 
   const driftY = float.interpolate({
     inputRange: [0, 1],
