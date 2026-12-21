@@ -582,7 +582,7 @@ export function AuthScreen({ onSubmit }: Props) {
                   مساحة خليجية تجمع الاهتمامات والأشخاص؛ شارك ما تحب، واكتشف مجتمعاً يشبهك.
                 </Text>
 
-                <View style={styles.valuesRow}>
+                <View style={[styles.valuesRow, !isWide && styles.valuesRowCompact]}>
                   <View style={styles.valueItem}>
                     <Text style={styles.valueIndex}>01</Text>
                     <Text style={styles.valueLabel}>اكتشف</Text>
@@ -599,7 +599,7 @@ export function AuthScreen({ onSubmit }: Props) {
                   </View>
                 </View>
 
-                <View style={styles.visualBottom}>
+                <View style={[styles.visualBottom, !isWide && styles.visualBottomCompact]}>
                   <Text style={styles.visualBottomText}>من البحرين، إلى الخليج.</Text>
                   <View style={styles.visualBottomRule} />
                   <Text style={styles.visualBottomIndex}>WX / 001</Text>
@@ -990,6 +990,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 20
   },
+  visualColumnCompact: {
+    paddingVertical: 0
+  },
   visualEyebrow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1044,6 +1047,9 @@ const styles = StyleSheet.create({
     gap: 22,
     marginTop: 43
   },
+  valuesRowCompact: {
+    marginTop: 26
+  },
   valueItem: {
     alignItems: "flex-end",
     gap: 6
@@ -1070,6 +1076,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 13,
     marginTop: 75
+  },
+  visualBottomCompact: {
+    marginTop: 32
   },
   visualBottomText: {
     color: "rgba(220,215,204,0.40)",
