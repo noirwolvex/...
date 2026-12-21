@@ -4,6 +4,7 @@ import {
   Animated,
   Easing,
   Pressable,
+  Platform,
   StyleSheet,
   Text,
   View,
@@ -18,7 +19,7 @@ type Props = {
   checking?: boolean;
 };
 
-const useNativeDriver = false;
+const useNativeDriver = Platform.OS !== "web";
 
 export function IntroScreen({ onComplete, checking = false }: Props) {
   const { width } = useWindowDimensions();
@@ -154,7 +155,7 @@ export function IntroScreen({ onComplete, checking = false }: Props) {
           </View>
         </Animated.View>
 
-        <View style={styles.hero}>
+        <View style={[styles.hero, compact && styles.heroCompact]}>
           <Animated.View
             style={[
               styles.heroCopy,
@@ -289,6 +290,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: compact ? 8 : 44
   },
+  heroCompact: {
+    flexDirection: "column",
+    alignItems: "flex-end",
+    justifyContent: "center",
+    paddingHorizontal: 0
+  },
   heroCopy: {
     maxWidth: 750,
     alignItems: "flex-end"
@@ -344,6 +351,9 @@ const styles = StyleSheet.create({
     gap: 14,
     alignSelf: "center",
     marginLeft: 20
+  },
+  sideNoteCompact: {
+    display: "none"
   },
   sideNoteNumber: {
     color: "rgba(214,193,142,0.76)",
