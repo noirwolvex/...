@@ -531,7 +531,7 @@ export function AuthScreen({ onSubmit }: Props) {
                               style={styles.submitGradient}
                             >
                               {busy ? (
-                                <ActivityIndicator color="#17140F" />
+                                <ActivityIndicator color="#F2D477" />
                               ) : (
                                 <Text style={styles.submitText}>
                                   {isSignUp ? "إنشاء الحساب" : "متابعة إلى حسابي"}
