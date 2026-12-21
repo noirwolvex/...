@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     flexDirection: "row-reverse",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: compact ? 8 : 44
+    paddingHorizontal: 44
   },
   heroCompact: {
     flexDirection: "column",
