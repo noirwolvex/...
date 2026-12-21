@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center"
   },
-  avatarBadgeText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
+  avatarBadgeText: { color: luxury.background, fontSize: 12, fontWeight: "900" },
   avatarTitle: { color: colors.inkSoft, fontSize: 12, fontWeight: "800" },
   avatarHint: { color: colors.muted, fontSize: 9, marginTop: 4, textAlign: "center" },
   separator: { height: 1, backgroundColor: colors.line },
