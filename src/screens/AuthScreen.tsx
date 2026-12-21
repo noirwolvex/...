@@ -77,7 +77,7 @@ function FormField({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="rgba(221,215,204,0.38)"
+          placeholderTextColor="rgba(222,183,90,0.42)"
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
