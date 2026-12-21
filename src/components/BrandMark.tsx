@@ -9,30 +9,30 @@ type Props = {
 };
 
 export function BrandMark({ light = false, compact = false }: Props) {
-  const titleColor = light ? luxury.white : luxury.background;
-  const subColor = light ? "rgba(250,249,246,0.55)" : "#77746D";
-
   return (
     <View style={styles.row}>
       <LinearGradient
         colors={[luxury.goldPale, luxury.goldBright, luxury.gold, luxury.goldDeep]}
-        locations={[0, 0.25, 0.68, 1]}
-        start={{ x: 0.12, y: 0.05 }}
-        end={{ x: 0.9, y: 1 }}
+        locations={[0, 0.3, 0.72, 1]}
+        start={{ x: 0.08, y: 0 }}
+        end={{ x: 0.92, y: 1 }}
         style={styles.emblemFrame}
       >
-        <View style={styles.emblemInner}>
-          <View style={styles.outerRing} />
-          <View style={styles.innerRing} />
-          <View style={styles.diamond} />
-          <View style={styles.centerPoint} />
+        <View style={styles.emblemCore}>
+          <View style={styles.emblemHalo} />
+          <Text style={styles.emblemLetter}>W</Text>
+          <View style={styles.emblemSpark} />
         </View>
       </LinearGradient>
 
       {!compact && (
         <View style={styles.copy}>
-          <Text style={[styles.wordmark, { color: titleColor }]}>WOLVEX</Text>
-          <Text style={[styles.subline, { color: subColor }]}>SOCIAL  /  GCC</Text>
+          <Text style={[styles.wordmark, { color: light ? luxury.white : luxury.background }]}>
+            WOLVEX
+          </Text>
+          <Text style={[styles.subline, { color: light ? "rgba(248,247,242,0.55)" : "#77746D" }]}>
+            SOCIAL  /  GCC
+          </Text>
         </View>
       )}
     </View>
@@ -46,69 +46,68 @@ const styles = StyleSheet.create({
     gap: 12
   },
   emblemFrame: {
-    width: 48,
-    height: 48,
+    width: 50,
+    height: 50,
     borderRadius: 16,
     padding: 1.5,
     shadowColor: luxury.gold,
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.24,
-    shadowRadius: 12,
-    elevation: 5
+    shadowOffset: { width: 0, height: 7 },
+    shadowOpacity: 0.32,
+    shadowRadius: 18,
+    elevation: 7
   },
-  emblemInner: {
+  emblemCore: {
     flex: 1,
     borderRadius: 14.5,
     backgroundColor: luxury.background,
     alignItems: "center",
     justifyContent: "center",
-    overflow: "hidden"
-  },
-  outerRing: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 1.2,
-    borderColor: luxury.goldBright,
-    opacity: 0.9
-  },
-  innerRing: {
-    position: "absolute",
-    width: 17,
-    height: 17,
-    borderRadius: 9,
+    overflow: "hidden",
     borderWidth: 1,
-    borderColor: luxury.gold,
-    opacity: 0.7
+    borderColor: "rgba(255,255,255,0.14)"
   },
-  diamond: {
+  emblemHalo: {
     position: "absolute",
-    width: 8,
-    height: 8,
-    backgroundColor: luxury.goldBright,
-    transform: [{ rotate: "45deg" }],
-    borderRadius: 1
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.32)"
   },
-  centerPoint: {
+  emblemLetter: {
+    color: luxury.goldBright,
+    fontFamily: fontFamilies.latinExtraBold,
+    fontSize: 27,
+    lineHeight: 31,
+    fontWeight: "800",
+    letterSpacing: -2,
+    textShadowColor: "rgba(242,221,169,0.65)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 12
+  },
+  emblemSpark: {
     position: "absolute",
-    width: 3,
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: "#FFFFFF"
+    width: 5,
+    height: 5,
+    right: 8,
+    top: 8,
+    backgroundColor: luxury.goldPale,
+    borderRadius: 1,
+    transform: [{ rotate: "45deg" }]
   },
   copy: {
     gap: 1
   },
   wordmark: {
     fontFamily: fontFamilies.latinExtraBold,
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "800",
-    letterSpacing: 3.2
+    letterSpacing: 3.5
   },
   subline: {
     fontFamily: fontFamilies.latinBold,
     fontSize: 8,
     fontWeight: "700",
-    letterSpacing: 2.3
+    letterSpacing: 2.4
   }
 });
