@@ -1,41 +1,51 @@
 export const colors = {
-  ink: "#171A22",
-  inkSoft: "#303744",
-  canvas: "#F6F8FB",
-  paper: "#FFFFFF",
-  line: "#E7EBF0",
-  muted: "#758092",
-  red: "#C95560",
-  redDeep: "#AD414D",
-  babyBlue: "#B8D9EC",
-  babyBlueDeep: "#78B6D7",
-  gold: "#C8A96B",
-  goldSoft: "#F0E6D3",
-  success: "#367A67",
-  danger: "#B74752",
-  night: "#10141D",
-  nightSoft: "#192231"
+  ink: "#F2D477",
+  inkSoft: "#DCC27A",
+  canvas: "#030205",
+  paper: "#100A10",
+  line: "rgba(242,212,119,0.18)",
+  muted: "#B99A61",
+  red: "#831B42",
+  redDeep: "#430B22",
+  babyBlue: "#FFFFFF",
+  babyBlueDeep: "#FFFFFF",
+  gold: "#C99D3E",
+  goldSoft: "#F8E8B4",
+  success: "#D7B65F",
+  danger: "#F2D477",
+  night: "#030205",
+  nightSoft: "#0D080D"
 } as const;
 
-/** Shared luxury identity tokens used by the intro and authentication experience. */
+/**
+ * WOLVEX SOCIAL design system
+ * Deep black canvas, legible gold typography, restrained maroon emphasis,
+ * and white-only geometric details.
+ */
 export const luxury = {
-  background: "#08090C",
-  backgroundRaised: "#101217",
-  surface: "#14171D",
-  surfaceRaised: "#1B1F27",
-  white: "#FAF9F6",
-  whiteSoft: "#E7E4DC",
-  muted: "#A7A39A",
-  mutedDim: "#73736F",
-  gold: "#C9A45F",
-  goldBright: "#F1DDA8",
-  goldPale: "#F8EBCB",
-  goldDeep: "#805C2B",
-  border: "rgba(241,221,168,0.22)",
-  glass: "rgba(255,255,255,0.075)",
-  glassStrong: "rgba(255,255,255,0.11)",
-  danger: "#E47C7C",
-  success: "#85C7A5"
+  background: "#030205",
+  backgroundRaised: "#08060A",
+  surface: "#100A10",
+  surfaceRaised: "#181018",
+  white: "#F2D477",
+  whiteSoft: "#DCC27A",
+  body: "#C7AE72",
+  muted: "#B99A61",
+  mutedDim: "#927842",
+  gold: "#C99D3E",
+  goldBright: "#F2D477",
+  goldPale: "#F8E8B4",
+  goldDeep: "#76551F",
+  maroon: "#831B42",
+  maroonDeep: "#430B22",
+  pureWhite: "#FFFFFF",
+  border: "rgba(242,212,119,0.22)",
+  borderSoft: "rgba(242,212,119,0.14)",
+  glass: "rgba(255,255,255,0.025)",
+  glassStrong: "rgba(255,255,255,0.055)",
+  danger: "#F2D477",
+  dangerSurface: "rgba(131,27,66,0.22)",
+  success: "#D7B65F"
 } as const;
 
 export const fontFamilies = {
@@ -50,9 +60,36 @@ export const fontFamilies = {
   latinExtraBold: "ManropeExtraBold"
 } as const;
 
+/** Shared spacing rhythm: 4-point base unit. */
+export const spacing = {
+  1: 4,
+  2: 8,
+  3: 12,
+  4: 16,
+  5: 20,
+  6: 24,
+  8: 32,
+  10: 40,
+  12: 48,
+  16: 64
+} as const;
+
+/** Consistent type hierarchy for Arabic-first and Latin UI copy. */
+export const typeScale = {
+  display: 46,
+  heading: 34,
+  title: 26,
+  body: 15,
+  bodySmall: 13,
+  label: 12,
+  caption: 11,
+  micro: 10
+} as const;
+
 export const radii = {
-  small: 12,
-  medium: 18,
-  large: 26,
+  small: 10,
+  medium: 14,
+  large: 20,
+  xlarge: 26,
   pill: 999
 } as const;
