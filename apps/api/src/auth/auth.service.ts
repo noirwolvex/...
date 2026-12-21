@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   UnauthorizedException
@@ -65,7 +66,8 @@ export class AuthService {
     this.accessSecret = new TextEncoder().encode(
       config.getOrThrow<string>("JWT_ACCESS_SECRET")
     );
-    this.verificationPepper = config.getOrThrow<string>("VERIFICATION_CODE_PEPPER");
+    this.verificationPepper = config.get<string>("VERIFICATION_CODE_PEPPER") ??
+      config.getOrThrow<string>("JWT_ACCESS_SECRET");
     this.issuer = config.get<string>("JWT_ISSUER") ?? "social-platform-api";
     this.audience = config.get<string>("JWT_AUDIENCE") ?? "social-platform-clients";
     // Equalize the expensive password-hash operation for unknown email
@@ -74,90 +76,43 @@ export class AuthService {
   }
 
   /**
-   * Registration only starts an email challenge. No user row and no password
-   * are persisted until the mailbox owner submits the code and chooses the
-   * credentials in the verification request.
+   * Email ownership verification is intentionally paused for the current
+   * development phase. A syntactically valid email plus password is enough
+   * to create an account and receive a session; no email is sent or awaited.
    */
-  async register(input: RegisterDto): Promise<{
-    verificationRequired: true;
-    email: string;
-    message: string;
-  }> {
+  async register(input: RegisterDto) {
     const email = input.email.trim().toLowerCase();
-    const code = String(randomInt(100_000, 1_000_000));
-    const codeHash = this.hashVerificationCode(email, code);
-    let shouldSend = false;
-
-    await this.database.transaction(async (client) => {
-      // Lock in the same order as verifyEmail (challenge, then user) to avoid
-      // a register/verify deadlock when both requests target one email.
-      const challenge = await client.query<{ email: string }>(
-        `INSERT INTO email_verification_challenges
-           (email, code_hash, expires_at, attempt_count, last_sent_at, created_at,
-            sent_count, window_started_at)
-         VALUES ($1, $2, NOW() + INTERVAL '15 minutes', 0, NOW(), NOW(), 1, NOW())
-         ON CONFLICT (email) DO UPDATE
-         SET code_hash = EXCLUDED.code_hash,
-             expires_at = EXCLUDED.expires_at,
-             attempt_count = 0,
-             last_sent_at = NOW(),
-             created_at = NOW(),
-             sent_count = CASE
-               WHEN email_verification_challenges.window_started_at <= NOW() - INTERVAL '1 hour'
-               THEN 1 ELSE email_verification_challenges.sent_count + 1 END,
-             window_started_at = CASE
-               WHEN email_verification_challenges.window_started_at <= NOW() - INTERVAL '1 hour'
-               THEN NOW() ELSE email_verification_challenges.window_started_at END
-         WHERE email_verification_challenges.last_sent_at
-               <= NOW() - INTERVAL '60 seconds'
-           AND (
-             email_verification_challenges.window_started_at <= NOW() - INTERVAL '1 hour'
-             OR email_verification_challenges.sent_count < 3
-           )
-         RETURNING email`,
-        [email, codeHash]
-      );
-
-      if (challenge.rowCount !== 1) return;
-
-      const existing = await client.query<Pick<UserRecord, "id" | "email_verified_at">>(
-        `SELECT id, email_verified_at
-         FROM users
-         WHERE lower(email) = $1
-         FOR UPDATE`,
-        [email]
-      );
-
-      if (existing.rows[0]?.email_verified_at) {
-        await client.query(
-          "DELETE FROM email_verification_challenges WHERE email = $1",
-          [email]
-        );
-        return;
-      }
-
-      shouldSend = true;
-      if (existing.rows[0]) {
-        await client.query(
-          "DELETE FROM email_verification_codes WHERE user_id = $1",
-          [existing.rows[0].id]
-        );
-      }
-    });
-
-    if (shouldSend) {
-      try {
-        await this.email.sendVerificationCode(email, code);
-      } catch {
-        this.logger.warn("A registration verification email could not be delivered.");
-      }
+    const displayName = input.displayName.trim();
+    if (displayName.length < 2 || displayName.length > 40) {
+      throw new BadRequestException("يجب أن يتراوح الاسم الظاهر بين حرفين و40 حرفاً.");
     }
 
-    return {
-      verificationRequired: true,
-      email,
-      message: "إذا كان البريد الإلكتروني متاحاً لإكمال التسجيل، فسيصلك رمز التحقق."
-    };
+    const passwordHash = await this.hashPassword(input.password);
+    let created: UserRecord;
+    try {
+      const result = await this.database.query<UserRecord>(
+        `INSERT INTO users
+           (email, display_name, password_hash, accepted_terms_at)
+         VALUES ($1, $2, $3, NOW())
+         RETURNING id, email, display_name, email_verified_at`,
+        [email, displayName, passwordHash]
+      );
+      created = result.rows[0];
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "23505"
+      ) {
+        throw new ConflictException(
+          "هذا البريد مستخدم بالفعل. سجّل الدخول أو استخدم بريداً إلكترونياً آخر."
+        );
+      }
+      throw error;
+    }
+
+    return this.createSession(created);
   }
 
   async verifyEmail(input: VerifyEmailDto) {
@@ -381,7 +336,7 @@ export class AuthService {
       validPassword = false;
     }
 
-    if (!validPassword || !user.email_verified_at) {
+    if (!validPassword) {
       throw new UnauthorizedException("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
     }
 

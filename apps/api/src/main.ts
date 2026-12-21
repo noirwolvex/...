@@ -43,14 +43,6 @@ async function bootstrap(): Promise<void> {
     "/v1/auth/register",
     makeLimiter(15 * 60 * 1000, 8, "طلبات تسجيل كثيرة. حاول بعد قليل.")
   );
-  app.use(
-    "/v1/auth/verify-email",
-    makeLimiter(15 * 60 * 1000, 10, "محاولات تحقق كثيرة. حاول لاحقاً.")
-  );
-  app.use(
-    "/v1/auth/resend-verification",
-    makeLimiter(60 * 60 * 1000, 5, "طلبات إعادة إرسال كثيرة. حاول لاحقاً.")
-  );
 
   const allowedOrigins = (config.get<string>("CORS_ORIGINS") ?? "")
     .split(",")

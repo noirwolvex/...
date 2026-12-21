@@ -13,12 +13,12 @@ A Bahrain-first social platform planned for the GCC, with a mobile-first native 
 
 - Cinematic launch intro.
 - Arabic-first sign-in and account creation.
-- Email ownership challenge before account creation; proposed passwords are not stored before verification.
+- Direct signup with any syntactically valid email address; email ownership verification is postponed.
 - Argon2id password hashing and protected account APIs.
 - Secure refresh-token persistence using expo-secure-store.
 - Refresh rotation, replay detection, and server-side session revocation.
+- New accounts receive a session immediately and proceed to profile setup.
 - Returning users restore their session without being asked to sign in again.
-- New verified users complete profile setup before entering the signed-in area.
 
 ## Local setup
 
@@ -26,7 +26,7 @@ Requirements: Node.js 22.23.2, npm, and Docker Desktop.
 
 1. Run npm install from the repository root.
 2. Copy .env.example to .env and set EXPO_PUBLIC_API_URL.
-3. Configure apps/api/.env using apps/api/.env.example.
+3. Configure apps/api/.env using apps/api/.env.example. SMTP is not required for the current account flow.
 4. Run docker compose up --build -d from the repository root.
 5. Run npm start from the repository root to start Expo.
 
@@ -36,6 +36,6 @@ See apps/api/README.md for API setup, auth contracts, migrations, and test cover
 
 ## Current scope
 
-The mobile application currently covers launch, registration, email verification, sign-in, session restoration, and profile setup/editing. The social feed, posts, follows, private messaging, notifications, media uploads, and admin tools have not been started.
+The mobile application currently covers launch, direct registration, sign-in, session restoration, and profile setup/editing. Email ownership verification is postponed. The social feed, posts, follows, private messaging, notifications, media uploads, and admin tools have not been started.
 
-Real SMTP credentials, production API hosting, Android/iOS device testing, password reset, account deletion, multi-factor authentication, shared rate-limit storage, and public legal policies remain required before launch. The public product name and app identifiers are temporary.
+Because email ownership is not checked yet, email addresses must not be treated as verified identity or used for recovery. Email verification, password reset, account deletion, multi-factor authentication, shared rate-limit storage, production API hosting, Android/iOS device testing, and public legal policies remain required before public launch. The public product name and app identifiers are temporary.
