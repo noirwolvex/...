@@ -3,9 +3,10 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { AmbientGeometry } from "../components/AmbientGeometry";
 import { BrandMark } from "../components/BrandMark";
 import type { AuthUser, UserProfile } from "../auth/contracts";
-import { colors, radii } from "../theme";
+import { colors, fontFamilies, luxury, radii } from "../theme";
 
 type Props = {
   user: AuthUser;
@@ -26,13 +27,14 @@ const countryNames: Record<string, string> = {
 export function HomeScreen({ user, profile, onEditProfile, onSignOut }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <LinearGradient
-        colors={["#F7FAFC", "#F2F7FA", "#FBFAF7"] as const}
+        colors={["#030205", "#08060A", "#030205"] as const}
         style={StyleSheet.absoluteFill}
       />
+      <AmbientGeometry />
       <View style={styles.header}>
-        <BrandMark />
+        <BrandMark light />
         <Pressable onPress={onSignOut} accessibilityRole="button">
           <Text style={styles.logout}>تسجيل الخروج</Text>
         </Pressable>
@@ -108,15 +110,15 @@ const styles = StyleSheet.create({
   main: {
     flex: 1,
     justifyContent: "center",
-    gap: 14
+    gap: 18
   },
   welcomeCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(13,8,15,0.94)",
     borderRadius: radii.large,
-    padding: 24,
+    padding: 28,
     borderWidth: 1,
-    borderColor: "rgba(23,26,34,0.06)",
-    shadowColor: "#253347",
+    borderColor: "rgba(242,212,119,0.22)",
+    shadowColor: "#000000",
     shadowOpacity: 0.06,
     shadowRadius: 22,
     shadowOffset: { width: 0, height: 10 },
@@ -134,7 +136,8 @@ const styles = StyleSheet.create({
   },
   kicker: {
     color: colors.redDeep,
-    fontSize: 12,
+    fontFamily: fontFamilies.arabicSemiBold,
+    fontSize: 13,
     fontWeight: "800",
     textAlign: "right",
     writingDirection: "rtl",
@@ -142,14 +145,16 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.ink,
-    fontSize: 26,
+    fontFamily: fontFamilies.arabicBold,
+    fontSize: 30,
+    lineHeight: 44,
     fontWeight: "800",
     textAlign: "right",
     writingDirection: "rtl",
     marginBottom: 4
   },
   username: {
-    color: colors.babyBlueDeep,
+    color: colors.goldBright,
     fontSize: 13,
     fontWeight: "800",
     textAlign: "right",
@@ -157,8 +162,9 @@ const styles = StyleSheet.create({
   },
   body: {
     color: colors.muted,
-    fontSize: 13,
-    lineHeight: 23,
+    fontFamily: fontFamilies.arabic,
+    fontSize: 14,
+    lineHeight: 27,
     textAlign: "right",
     writingDirection: "rtl"
   },
@@ -185,7 +191,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 7,
     borderRadius: 30,
-    backgroundColor: "#EFF7F4",
+    backgroundColor: "rgba(131,27,66,0.20)",
     paddingVertical: 9,
     paddingHorizontal: 12
   },
@@ -198,7 +204,8 @@ const styles = StyleSheet.create({
   statusText: {
     color: colors.success,
     fontWeight: "700",
-    fontSize: 10,
+    fontFamily: fontFamilies.arabicMedium,
+    fontSize: 11,
     writingDirection: "rtl"
   },
   profileButton: {
@@ -220,7 +227,7 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(200,169,107,0.18)"
+    backgroundColor: "rgba(131,27,66,0.34)"
   },
   profileButtonIconText: {
     color: colors.redDeep,
@@ -240,7 +247,8 @@ const styles = StyleSheet.create({
   },
   profileButtonHint: {
     color: colors.muted,
-    fontSize: 9,
+    fontFamily: fontFamilies.arabic,
+    fontSize: 11,
     textAlign: "right",
     writingDirection: "rtl"
   },
@@ -249,11 +257,11 @@ const styles = StyleSheet.create({
     fontSize: 22
   },
   note: {
-    backgroundColor: "rgba(184,217,236,0.27)",
+    backgroundColor: "rgba(131,27,66,0.16)",
     borderRadius: 17,
     padding: 17,
     borderWidth: 1,
-    borderColor: "rgba(120,182,215,0.16)"
+    borderColor: "rgba(242,212,119,0.16)"
   },
   noteTitle: {
     color: colors.inkSoft,
