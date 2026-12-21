@@ -799,7 +799,11 @@ const styles = StyleSheet.create({
     paddingVertical: 18
   },
   backgroundGrid: {
-    position: "absolute",\n    top: 0,\n    right: 0,\n    bottom: 0,\n    left: 0,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     opacity: 0.16,
     borderTopWidth: 1,
     borderBottomWidth: 1,
