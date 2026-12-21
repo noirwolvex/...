@@ -10,7 +10,6 @@ import {
   View,
   useWindowDimensions
 } from "react-native";
-import { BlurTargetView, BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { BrandMark } from "../components/BrandMark";
 import { fontFamilies, luxury } from "../theme";
@@ -25,13 +24,10 @@ const useNativeDriver = Platform.OS !== "web";
 export function IntroScreen({ onComplete, checking = false }: Props) {
   const { width, height } = useWindowDimensions();
   const compact = width < 700;
-  const markSize = compact ? 236 : 314;
-  const backgroundRef = useRef<React.ElementRef<typeof View> | null>(null);
+  const markSize = compact ? 206 : 248;
   const entrance = useRef(new Animated.Value(0)).current;
+  const glow = useRef(new Animated.Value(0)).current;
   const orbit = useRef(new Animated.Value(0)).current;
-  const reverseOrbit = useRef(new Animated.Value(0)).current;
-  const shimmer = useRef(new Animated.Value(0)).current;
-  const pulse = useRef(new Animated.Value(0)).current;
   const progress = useRef(new Animated.Value(0)).current;
   const exitOpacity = useRef(new Animated.Value(1)).current;
   const completed = useRef(false);
@@ -70,11 +66,11 @@ export function IntroScreen({ onComplete, checking = false }: Props) {
 
     Animated.timing(exitOpacity, {
       toValue: 0,
-      duration: 420,
+      duration: 380,
       easing: Easing.out(Easing.cubic),
       useNativeDriver
-    }).start(({ finished: animationFinished }) => {
-      if (animationFinished) onCompleteRef.current();
+    }).start(({ finished }) => {
+      if (finished) onCompleteRef.current();
     });
   }, [checking, exitOpacity, reduceMotion]);
 
@@ -83,181 +79,136 @@ export function IntroScreen({ onComplete, checking = false }: Props) {
   }, [checking, finish, minimumTimeElapsed]);
 
   useEffect(() => {
-    const entranceAnimation = Animated.timing(entrance, {
+    const intro = Animated.timing(entrance, {
       toValue: 1,
-      duration: reduceMotion ? 1 : 1250,
+      duration: reduceMotion ? 1 : 1150,
       easing: Easing.out(Easing.cubic),
       useNativeDriver
     });
 
-    const orbitAnimation = reduceMotion
+    const glowMotion = reduceMotion
+      ? null
+      : Animated.loop(
+          Animated.sequence([
+            Animated.timing(glow, {
+              toValue: 1,
+              duration: 2100,
+              easing: Easing.inOut(Easing.sin),
+              useNativeDriver
+            }),
+            Animated.timing(glow, {
+              toValue: 0,
+              duration: 2100,
+              easing: Easing.inOut(Easing.sin),
+              useNativeDriver
+            })
+          ])
+        );
+
+    const orbitMotion = reduceMotion
       ? null
       : Animated.loop(
           Animated.timing(orbit, {
             toValue: 1,
-            duration: 26000,
+            duration: 28000,
             easing: Easing.linear,
             useNativeDriver
           })
         );
 
-    const reverseOrbitAnimation = reduceMotion
-      ? null
-      : Animated.loop(
-          Animated.timing(reverseOrbit, {
-            toValue: 1,
-            duration: 39000,
-            easing: Easing.linear,
-            useNativeDriver
-          })
-        );
-
-    const shimmerAnimation = reduceMotion
-      ? null
-      : Animated.loop(
-          Animated.sequence([
-            Animated.timing(shimmer, {
-              toValue: 1,
-              duration: 3600,
-              easing: Easing.inOut(Easing.sin),
-              useNativeDriver
-            }),
-            Animated.timing(shimmer, {
-              toValue: 0,
-              duration: 3600,
-              easing: Easing.inOut(Easing.sin),
-              useNativeDriver
-            })
-          ])
-        );
-
-    const pulseAnimation = reduceMotion
-      ? null
-      : Animated.loop(
-          Animated.sequence([
-            Animated.timing(pulse, {
-              toValue: 1,
-              duration: 2200,
-              easing: Easing.inOut(Easing.sin),
-              useNativeDriver
-            }),
-            Animated.timing(pulse, {
-              toValue: 0,
-              duration: 2200,
-              easing: Easing.inOut(Easing.sin),
-              useNativeDriver
-            })
-          ])
-        );
-
-    const progressAnimation = Animated.timing(progress, {
+    const progressMotion = Animated.timing(progress, {
       toValue: 1,
-      duration: reduceMotion ? 1 : 4600,
+      duration: reduceMotion ? 1 : 3600,
       easing: Easing.out(Easing.quad),
       useNativeDriver: false
     });
 
-    entranceAnimation.start();
-    orbitAnimation?.start();
-    reverseOrbitAnimation?.start();
-    shimmerAnimation?.start();
-    pulseAnimation?.start();
-    progressAnimation.start();
+    intro.start();
+    glowMotion?.start();
+    orbitMotion?.start();
+    progressMotion.start();
 
     const minimumTimer = setTimeout(
       () => setMinimumTimeElapsed(true),
-      reduceMotion ? 350 : 4800
+      reduceMotion ? 300 : 3600
     );
 
     return () => {
       clearTimeout(minimumTimer);
-      entranceAnimation.stop();
-      orbitAnimation?.stop();
-      reverseOrbitAnimation?.stop();
-      shimmerAnimation?.stop();
-      pulseAnimation?.stop();
-      progressAnimation.stop();
+      intro.stop();
+      glowMotion?.stop();
+      orbitMotion?.stop();
+      progressMotion.stop();
     };
-  }, [entrance, orbit, progress, pulse, reduceMotion, reverseOrbit, shimmer]);
+  }, [entrance, glow, orbit, progress, reduceMotion]);
 
-  const rotation = orbit.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0deg", "360deg"]
-  });
-  const reverseRotation = reverseOrbit.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["360deg", "0deg"]
-  });
   const contentOpacity = entrance.interpolate({
     inputRange: [0, 1],
     outputRange: [0, 1]
   });
-  const contentScale = entrance.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.88, 1]
-  });
   const contentLift = entrance.interpolate({
     inputRange: [0, 1],
-    outputRange: [28, 0]
+    outputRange: [26, 0]
+  });
+  const contentScale = entrance.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.92, 1]
+  });
+  const haloScale = glow.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.93, 1.07]
+  });
+  const haloOpacity = glow.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.20, 0.48]
+  });
+  const orbitRotation = orbit.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "360deg"]
   });
   const progressWidth = progress.interpolate({
     inputRange: [0, 1],
     outputRange: ["0%", "100%"]
   });
-  const haloScale = pulse.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.94, 1.055]
-  });
-  const haloOpacity = pulse.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.20, 0.52]
-  });
-  const shimmerX = shimmer.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-36, 36]
-  });
 
   return (
     <Animated.View style={[styles.root, { opacity: exitOpacity }]}>
-      <BlurTargetView ref={backgroundRef} style={StyleSheet.absoluteFill}>
-        <LinearGradient
-          colors={["#050609", "#11141A", "#08090D"] as const}
-          start={{ x: 0.04, y: 0.04 }}
-          end={{ x: 0.96, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={styles.ambientGoldLarge} />
-        <View style={styles.ambientGoldLow} />
-        <View style={styles.ambientWhite} />
-        <View style={styles.backgroundLine} />
-      </BlurTargetView>
+      <LinearGradient
+        colors={["#050609", "#0D1017", "#07080B"] as const}
+        start={{ x: 0.04, y: 0 }}
+        end={{ x: 0.96, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View pointerEvents="none" style={styles.goldGlowTop} />
+      <View pointerEvents="none" style={styles.goldGlowBottom} />
+      <View pointerEvents="none" style={styles.verticalLight} />
+      <View pointerEvents="none" style={styles.frameTop} />
+      <View pointerEvents="none" style={styles.frameBottom} />
 
-      <View pointerEvents="none" style={styles.topEdge} />
-
-      <View style={[styles.safeFrame, { minHeight: Math.min(height, 980) }]}>
+      <View style={[styles.safeFrame, { minHeight: Math.min(height, 1000) }]}>
         <View style={styles.header}>
           <BrandMark light />
-          <View style={styles.headerMeta}>
-            <View style={styles.headerDot} />
-            <Text style={styles.headerText}>BAHRAIN  /  GCC</Text>
+          <View style={styles.originPill}>
+            <View style={styles.originDot} />
+            <Text style={styles.originText}>BAHRAIN  /  GCC</Text>
           </View>
         </View>
 
         <View style={styles.hero}>
           <Animated.View
             style={[
-              styles.emblemStage,
+              styles.markStage,
               {
                 width: markSize,
                 height: markSize,
                 opacity: contentOpacity,
-                transform: [{ scale: contentScale }, { translateY: contentLift }]
+                transform: [{ translateY: contentLift }, { scale: contentScale }]
               }
             ]}
           >
             <Animated.View
               style={[
-                styles.halo,
+                styles.markHalo,
                 {
                   opacity: haloOpacity,
                   transform: [{ scale: haloScale }]
@@ -266,59 +217,39 @@ export function IntroScreen({ onComplete, checking = false }: Props) {
             />
             <Animated.View
               style={[
-                styles.orbitOuter,
+                styles.markOrbit,
                 {
                   width: markSize - 8,
                   height: markSize - 8,
                   borderRadius: (markSize - 8) / 2,
-                  transform: [{ rotate: rotation }]
+                  transform: [{ rotate: orbitRotation }]
                 }
               ]}
             >
-              <View style={styles.orbitNodeGold} />
-              <View style={styles.orbitNodeWhite} />
-              <View style={styles.orbitNodeGoldSmall} />
-            </Animated.View>
-            <Animated.View
-              style={[
-                styles.orbitMiddle,
-                {
-                  width: markSize - 68,
-                  height: markSize - 68,
-                  borderRadius: (markSize - 68) / 2,
-                  transform: [{ rotate: reverseRotation }]
-                }
-              ]}
-            >
-              <View style={styles.orbitMiddleNode} />
+              <View style={styles.orbitPointGold} />
+              <View style={styles.orbitPointWhite} />
             </Animated.View>
             <View
               style={[
-                styles.emblemPlate,
+                styles.markPlate,
                 {
-                  width: markSize * 0.53,
-                  height: markSize * 0.53,
-                  borderRadius: markSize * 0.265
+                  width: markSize * 0.68,
+                  height: markSize * 0.68,
+                  borderRadius: markSize * 0.22
                 }
               ]}
             >
               <LinearGradient
-                colors={["rgba(248,235,203,0.22)", "rgba(201,164,95,0.07)", "rgba(255,255,255,0.025)"] as const}
-                start={{ x: 0.1, y: 0 }}
-                end={{ x: 0.9, y: 1 }}
-                style={styles.emblemGradient}
+                colors={["rgba(255,240,204,0.22)", "rgba(201,164,95,0.07)", "rgba(255,255,255,0.025)"] as const}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.markGradient}
               >
-                <View style={styles.emblemInner}>
-                  <BrandMark light compact />
-                  <Text style={[styles.emblemLetters, compact && styles.emblemLettersCompact]}>
-                    WX
-                  </Text>
-                  <View style={styles.emblemRule} />
-                  <Text style={styles.emblemCaption}>WOLVEX SOCIAL</Text>
-                </View>
+                <Text style={styles.markLetter}>W</Text>
+                <View style={styles.markRule} />
+                <Text style={styles.markCaption}>WOLVEX SOCIAL</Text>
               </LinearGradient>
             </View>
-            <View style={styles.emblemFlare} />
           </Animated.View>
 
           <Animated.View
@@ -330,106 +261,63 @@ export function IntroScreen({ onComplete, checking = false }: Props) {
               }
             ]}
           >
-            <View style={styles.eyebrowPill}>
-              <View style={styles.eyebrowDot} />
-              <Text style={styles.eyebrow}>A MORE CONNECTED WORLD</Text>
-              <View style={styles.eyebrowDot} />
+            <View style={styles.eyebrow}>
+              <View style={styles.eyebrowLine} />
+              <Text style={styles.eyebrowText}>A NEW WAY TO CONNECT</Text>
+              <View style={styles.eyebrowLine} />
             </View>
 
             <Text style={[styles.headline, compact && styles.headlineCompact]}>
-              مساحتك.{" "}
-              <Text style={styles.headlineGold}>مجتمعك.</Text>
+              مساحتك. مجتمعك.
             </Text>
-            <Text style={styles.headlineSecond}>عالم من العلاقات التي تستحق.</Text>
+            <Text style={[styles.headlineAccent, compact && styles.headlineAccentCompact]}>
+              عالم أقرب إليك.
+            </Text>
             <Text style={styles.description}>
-              من البحرين، ننطلق لنجمع المجتمعات والاهتمامات والفرص في مكان واحد.
+              من البحرين، ننطلق لنجمع الاهتمامات والمجتمعات والناس في مساحة واحدة.
             </Text>
-
-            <View style={styles.valueStrip}>
-              <View style={styles.valueItem}>
-                <Text style={styles.valueNumber}>01</Text>
-                <Text style={styles.valueText}>مجتمعات</Text>
-              </View>
-              <View style={styles.valueDivider} />
-              <View style={styles.valueItem}>
-                <Text style={styles.valueNumber}>02</Text>
-                <Text style={styles.valueText}>اهتمامات</Text>
-              </View>
-              <View style={styles.valueDivider} />
-              <View style={styles.valueItem}>
-                <Text style={styles.valueNumber}>03</Text>
-                <Text style={styles.valueText}>فرص</Text>
-              </View>
-            </View>
           </Animated.View>
         </View>
 
         <View style={styles.bottom}>
-          <View style={styles.progressHeader}>
+          <View style={styles.progressMeta}>
             <Text style={styles.progressLabel}>
-              {checking ? "PREPARING YOUR EXPERIENCE" : "WELCOME TO WOLVEX"}
+              {checking ? "جارٍ تجهيز مساحتك" : "مرحباً بك في WOLVEX"}
             </Text>
             <Text style={styles.progressValue}>
               {minimumTimeElapsed ? "100%" : " "}
             </Text>
           </View>
           <View style={styles.progressTrack}>
-            <Animated.View style={[styles.progressFill, { width: progressWidth }]}>
-              <Animated.View
-                style={[
-                  styles.progressShine,
-                  { transform: [{ translateX: shimmerX }] }
-                ]}
-              />
-            </Animated.View>
+            <Animated.View style={[styles.progressFill, { width: progressWidth }]} />
           </View>
 
-          <BlurView
-            tint="dark"
-            intensity={58}
-            blurTarget={Platform.OS === "android" ? backgroundRef : undefined}
-            blurMethod={Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined}
-            style={styles.bottomGlass}
-          >
-            {checking ? (
-              <View style={styles.loadingRow}>
-                <Animated.View
-                  style={[
-                    styles.loadingDot,
-                    {
-                      opacity: haloOpacity,
-                      transform: [{ scale: haloScale }]
-                    }
-                  ]}
-                />
-                <Text style={styles.loadingText}>جارٍ تجهيز مساحتك...</Text>
-              </View>
-            ) : (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="الدخول إلى المنصة وتجاوز المقدمة"
-                onPress={finish}
-                hitSlop={12}
-                style={({ pressed }) => [
-                  styles.enterButton,
-                  pressed && styles.enterButtonPressed
+          {checking ? (
+            <View style={styles.loadingPanel}>
+              <Animated.View
+                style={[
+                  styles.loadingDot,
+                  { opacity: haloOpacity, transform: [{ scale: haloScale }] }
                 ]}
-              >
-                <LinearGradient
-                  colors={[luxury.goldPale, luxury.goldBright, luxury.gold, luxury.goldDeep] as const}
-                  locations={[0, 0.28, 0.72, 1]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.enterGradient}
-                >
-                  <Text style={styles.enterText}>اكتشف مساحتك</Text>
-                  <Text style={styles.enterArrow}>↗</Text>
-                </LinearGradient>
-              </Pressable>
-            )}
-          </BlurView>
+              />
+              <Text style={styles.loadingText}>نجهّز تجربة الدخول بأمان...</Text>
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="تخطي المقدمة"
+              onPress={finish}
+              style={({ pressed }) => [
+                styles.skipButton,
+                pressed && styles.skipButtonPressed
+              ]}
+            >
+              <Text style={styles.skipText}>تخطي المقدمة</Text>
+              <Text style={styles.skipArrow}>↗</Text>
+            </Pressable>
+          )}
 
-          <Text style={styles.footer}>WOLVEX SOCIAL  ·  ONE COMMUNITY, MANY POSSIBILITIES</Text>
+          <Text style={styles.footer}>WOLVEX SOCIAL  ·  MADE FOR THE GCC</Text>
         </View>
       </View>
     </Animated.View>
@@ -445,20 +333,54 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 22
   },
-  topEdge: {
+  safeFrame: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 1120,
+    alignSelf: "center",
+    justifyContent: "space-between"
+  },
+  goldGlowTop: {
+    position: "absolute",
+    width: 560,
+    height: 430,
+    borderRadius: 280,
+    top: -270,
+    right: "14%",
+    backgroundColor: "rgba(184,137,65,0.13)"
+  },
+  goldGlowBottom: {
+    position: "absolute",
+    width: 420,
+    height: 420,
+    borderRadius: 210,
+    bottom: -300,
+    left: -130,
+    backgroundColor: "rgba(201,164,95,0.075)"
+  },
+  verticalLight: {
+    position: "absolute",
+    top: "16%",
+    bottom: "16%",
+    left: "50%",
+    width: 1,
+    backgroundColor: "rgba(242,221,169,0.045)"
+  },
+  frameTop: {
     position: "absolute",
     top: 0,
     left: 30,
     right: 30,
     height: 1,
-    backgroundColor: "rgba(241,221,168,0.32)"
+    backgroundColor: "rgba(242,221,169,0.25)"
   },
-  safeFrame: {
-    width: "100%",
-    maxWidth: 1120,
-    alignSelf: "center",
-    flex: 1,
-    justifyContent: "space-between"
+  frameBottom: {
+    position: "absolute",
+    bottom: 0,
+    left: 30,
+    right: 30,
+    height: 1,
+    backgroundColor: "rgba(255,255,255,0.045)"
   },
   header: {
     flexDirection: "row-reverse",
@@ -466,7 +388,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     zIndex: 2
   },
-  headerMeta: {
+  originPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 9,
@@ -474,348 +396,209 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.19)",
+    borderColor: "rgba(242,221,169,0.18)",
     backgroundColor: "rgba(255,255,255,0.035)"
   },
-  headerDot: {
+  originDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
     backgroundColor: luxury.goldBright,
     shadowColor: luxury.gold,
-    shadowOpacity: 0.85,
+    shadowOpacity: 0.9,
     shadowRadius: 7
   },
-  headerText: {
-    color: "rgba(241,221,168,0.70)",
+  originText: {
+    color: "rgba(242,221,169,0.74)",
     fontFamily: fontFamilies.latinBold,
     fontSize: 8,
-    fontWeight: "800",
-    letterSpacing: 1.6
+    letterSpacing: 1.5
   },
   hero: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 18
+    paddingVertical: 16
   },
-  emblemStage: {
+  markStage: {
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 11
+    marginBottom: 20
   },
-  halo: {
+  markHalo: {
     position: "absolute",
-    width: "70%",
-    height: "70%",
+    width: "76%",
+    height: "76%",
     borderRadius: 999,
-    backgroundColor: "rgba(201,164,95,0.11)",
+    backgroundColor: "rgba(201,164,95,0.105)",
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.12)"
+    borderColor: "rgba(242,221,169,0.14)"
   },
-  orbitOuter: {
+  markOrbit: {
     position: "absolute",
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.24)",
+    borderColor: "rgba(242,221,169,0.23)",
     borderStyle: "dashed"
   },
-  orbitMiddle: {
+  orbitPointGold: {
     position: "absolute",
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.18)"
-  },
-  orbitNodeGold: {
-    position: "absolute",
-    top: 28,
-    right: 50,
-    width: 9,
-    height: 9,
-    borderRadius: 5,
+    top: 15,
+    left: "50%",
+    width: 8,
+    height: 8,
+    borderRadius: 4,
     backgroundColor: luxury.goldBright,
     shadowColor: luxury.gold,
-    shadowOpacity: 0.9,
-    shadowRadius: 10
+    shadowOpacity: 0.95,
+    shadowRadius: 12
   },
-  orbitNodeWhite: {
+  orbitPointWhite: {
     position: "absolute",
-    bottom: 35,
-    left: 48,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#FFFFFF",
-    opacity: 0.8
-  },
-  orbitNodeGoldSmall: {
-    position: "absolute",
-    top: 45,
-    left: 40,
+    bottom: 34,
+    right: 25,
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: luxury.gold
+    backgroundColor: "rgba(255,255,255,0.72)"
   },
-  orbitMiddleNode: {
-    position: "absolute",
-    top: 31,
-    left: 35,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: luxury.goldBright
-  },
-  emblemPlate: {
+  markPlate: {
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.48)",
-    padding: 1,
+    borderColor: "rgba(242,221,169,0.35)",
+    backgroundColor: "rgba(255,255,255,0.04)",
+    overflow: "hidden",
     shadowColor: luxury.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.28,
-    shadowRadius: 35,
-    elevation: 10,
-    overflow: "hidden"
+    shadowOpacity: 0.18,
+    shadowRadius: 30,
+    elevation: 8
   },
-  emblemGradient: {
+  markGradient: {
     flex: 1,
-    borderRadius: 999,
-    padding: 1
-  },
-  emblemInner: {
-    flex: 1,
-    borderRadius: 999,
-    backgroundColor: "rgba(8,9,12,0.94)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.09)",
     alignItems: "center",
     justifyContent: "center"
   },
-  emblemLetters: {
-    color: luxury.goldPale,
+  markLetter: {
+    color: luxury.goldBright,
     fontFamily: fontFamilies.latinExtraBold,
-    fontSize: 42,
-    fontWeight: "800",
-    letterSpacing: 9,
-    marginLeft: 8,
-    marginTop: 8
+    fontSize: 108,
+    lineHeight: 120,
+    letterSpacing: -10,
+    textShadowColor: "rgba(242,221,169,0.44)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 24
   },
-  emblemLettersCompact: {
-    fontSize: 31
-  },
-  emblemRule: {
-    width: 44,
+  markRule: {
+    width: 48,
     height: 1,
-    backgroundColor: luxury.gold,
-    marginTop: 9,
-    marginBottom: 7
+    backgroundColor: "rgba(242,221,169,0.55)",
+    marginTop: 0,
+    marginBottom: 9
   },
-  emblemCaption: {
-    color: "rgba(241,221,168,0.50)",
+  markCaption: {
+    color: "rgba(248,247,242,0.56)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 6,
-    fontWeight: "800",
-    letterSpacing: 2.1
-  },
-  emblemFlare: {
-    position: "absolute",
-    top: "27%",
-    left: "29%",
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#FFFFFF",
-    opacity: 0.8
+    fontSize: 7,
+    letterSpacing: 2.4
   },
   copy: {
     alignItems: "center",
-    width: "100%"
-  },
-  eyebrowPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    paddingVertical: 7,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    backgroundColor: "rgba(201,164,95,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.17)",
-    marginBottom: 13
-  },
-  eyebrowDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: luxury.goldBright
+    maxWidth: 640
   },
   eyebrow: {
-    color: "rgba(241,221,168,0.72)",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 14
+  },
+  eyebrowLine: {
+    width: 22,
+    height: 1,
+    backgroundColor: "rgba(242,221,169,0.55)"
+  },
+  eyebrowText: {
+    color: "rgba(242,221,169,0.72)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
-    fontWeight: "800",
-    letterSpacing: 2
+    fontSize: 8,
+    letterSpacing: 1.8
   },
   headline: {
     color: luxury.white,
     fontFamily: fontFamilies.arabicBold,
-    fontSize: 35,
-    lineHeight: 53,
-    fontWeight: "700",
+    fontSize: 38,
+    lineHeight: 58,
     textAlign: "center",
     writingDirection: "rtl"
   },
   headlineCompact: {
-    fontSize: 28,
-    lineHeight: 43
+    fontSize: 29,
+    lineHeight: 45
   },
-  headlineGold: {
-    color: luxury.goldBright
-  },
-  headlineSecond: {
-    color: "rgba(248,246,239,0.89)",
-    fontFamily: fontFamilies.arabicMedium,
-    fontSize: 17,
-    lineHeight: 28,
-    fontWeight: "500",
+  headlineAccent: {
+    color: luxury.goldBright,
+    fontFamily: fontFamilies.arabicBold,
+    fontSize: 29,
+    lineHeight: 44,
     textAlign: "center",
-    writingDirection: "rtl",
-    marginTop: 1
+    writingDirection: "rtl"
+  },
+  headlineAccentCompact: {
+    fontSize: 23,
+    lineHeight: 36
   },
   description: {
-    maxWidth: 540,
-    color: "rgba(231,228,220,0.55)",
+    color: "rgba(231,226,215,0.64)",
     fontFamily: fontFamilies.arabic,
-    fontSize: 11,
-    lineHeight: 21,
+    fontSize: 12,
+    lineHeight: 23,
     textAlign: "center",
     writingDirection: "rtl",
+    maxWidth: 430,
     marginTop: 9
   },
-  valueStrip: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 20,
-    marginTop: 18,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.13)",
-    backgroundColor: "rgba(255,255,255,0.025)"
-  },
-  valueItem: {
-    alignItems: "center",
-    gap: 2
-  },
-  valueNumber: {
-    color: "rgba(241,221,168,0.48)",
-    fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
-    fontWeight: "800",
-    letterSpacing: 1.1
-  },
-  valueText: {
-    color: "rgba(248,246,239,0.76)",
-    fontFamily: fontFamilies.arabicSemiBold,
-    fontSize: 9,
-    fontWeight: "600"
-  },
-  valueDivider: {
-    width: 1,
-    height: 22,
-    backgroundColor: "rgba(241,221,168,0.18)"
-  },
   bottom: {
-    alignItems: "center",
-    gap: 10,
-    width: "100%"
-  },
-  progressHeader: {
     width: "100%",
-    flexDirection: "row",
+    maxWidth: 580,
+    alignSelf: "center",
+    gap: 11
+  },
+  progressMeta: {
+    flexDirection: "row-reverse",
     justifyContent: "space-between",
     alignItems: "center"
   },
   progressLabel: {
-    color: "rgba(241,221,168,0.46)",
-    fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
-    fontWeight: "800",
-    letterSpacing: 1.7
+    color: "rgba(242,221,169,0.67)",
+    fontFamily: fontFamilies.arabicMedium,
+    fontSize: 10
   },
   progressValue: {
-    minWidth: 30,
-    color: "rgba(241,221,168,0.66)",
+    color: "rgba(242,221,169,0.54)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
-    fontWeight: "700",
-    textAlign: "right"
+    fontSize: 9
   },
   progressTrack: {
-    width: "100%",
-    height: 2,
-    overflow: "hidden",
-    borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.12)"
+    height: 3,
+    borderRadius: 3,
+    backgroundColor: "rgba(255,255,255,0.09)",
+    overflow: "hidden"
   },
   progressFill: {
-    height: 2,
+    height: "100%",
+    borderRadius: 3,
     backgroundColor: luxury.goldBright,
-    overflow: "hidden",
     shadowColor: luxury.gold,
-    shadowOpacity: 0.8,
-    shadowRadius: 7
+    shadowOpacity: 0.85,
+    shadowRadius: 8
   },
-  progressShine: {
-    position: "absolute",
-    width: 28,
-    height: 2,
-    backgroundColor: "rgba(255,255,255,0.95)"
-  },
-  bottomGlass: {
-    minWidth: 210,
-    minHeight: 48,
-    borderRadius: 16,
-    padding: 1,
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.22)",
-    backgroundColor: "rgba(255,255,255,0.045)",
-    overflow: "hidden"
-  },
-  enterButton: {
-    borderRadius: 14,
-    overflow: "hidden"
-  },
-  enterButtonPressed: {
-    opacity: 0.84,
-    transform: [{ scale: 0.985 }]
-  },
-  enterGradient: {
-    minHeight: 46,
-    paddingHorizontal: 22,
+  loadingPanel: {
+    minHeight: 42,
     flexDirection: "row-reverse",
     alignItems: "center",
     justifyContent: "center",
-    gap: 12
-  },
-  enterText: {
-    color: "#17130D",
-    fontFamily: fontFamilies.arabicBold,
-    fontSize: 11,
-    fontWeight: "700"
-  },
-  enterArrow: {
-    color: "#30230F",
-    fontFamily: fontFamilies.latinBold,
-    fontSize: 16,
-    fontWeight: "800"
-  },
-  loadingRow: {
-    minHeight: 46,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10
+    gap: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.15)",
+    backgroundColor: "rgba(255,255,255,0.035)"
   },
   loadingDot: {
     width: 6,
@@ -824,50 +607,42 @@ const styles = StyleSheet.create({
     backgroundColor: luxury.goldBright
   },
   loadingText: {
-    color: "rgba(248,246,239,0.72)",
+    color: "rgba(248,247,242,0.76)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 10
   },
-  footer: {
-    color: "rgba(231,228,220,0.28)",
+  skipButton: {
+    minHeight: 44,
+    alignSelf: "center",
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.25)",
+    backgroundColor: "rgba(255,255,255,0.045)"
+  },
+  skipButtonPressed: {
+    opacity: 0.78
+  },
+  skipText: {
+    color: luxury.goldPale,
+    fontFamily: fontFamilies.arabicSemiBold,
+    fontSize: 11
+  },
+  skipArrow: {
+    color: luxury.goldBright,
     fontFamily: fontFamilies.latinBold,
-    fontSize: 6,
-    fontWeight: "800",
-    letterSpacing: 1.6,
-    textAlign: "center"
+    fontSize: 15
   },
-  ambientGoldLarge: {
-    position: "absolute",
-    width: 500,
-    height: 500,
-    borderRadius: 250,
-    backgroundColor: "rgba(201,164,95,0.115)",
-    top: -230,
-    right: "16%"
-  },
-  ambientGoldLow: {
-    position: "absolute",
-    width: 400,
-    height: 400,
-    borderRadius: 200,
-    backgroundColor: "rgba(133,92,38,0.10)",
-    bottom: -230,
-    left: -90
-  },
-  ambientWhite: {
-    position: "absolute",
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: "rgba(255,255,255,0.035)",
-    top: "34%",
-    right: -140
-  },
-  backgroundLine: {
-    position: "absolute",
-    width: 1,
-    height: "100%",
-    left: "15%",
-    backgroundColor: "rgba(255,255,255,0.025)"
+  footer: {
+    color: "rgba(231,226,215,0.30)",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 7,
+    letterSpacing: 1.5,
+    textAlign: "center",
+    marginTop: 5
   }
 });
