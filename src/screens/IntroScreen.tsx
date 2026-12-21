@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { BlurTargetView, BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { AmbientGeometry } from "../components/AmbientGeometry";
 import { BrandMark } from "../components/BrandMark";
 import { fontFamilies, luxury } from "../theme";
 
@@ -221,7 +222,7 @@ export function IntroScreen({ onComplete, checking = false }: Props) {
     <Animated.View style={[styles.root, { opacity: exitOpacity }]}>
       <BlurTargetView ref={backgroundRef} style={StyleSheet.absoluteFill}>
         <LinearGradient
-          colors={["#050609", "#11141A", "#08090D"] as const}
+          colors={["#030205", "#08060A", "#030205"] as const}
           start={{ x: 0.04, y: 0.04 }}
           end={{ x: 0.96, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -232,6 +233,7 @@ export function IntroScreen({ onComplete, checking = false }: Props) {
         <View style={styles.backgroundLine} />
       </BlurTargetView>
 
+      <AmbientGeometry />
       <View pointerEvents="none" style={styles.topEdge} />
 
       <View style={[styles.safeFrame, { minHeight: Math.min(height, 980) }]}>
@@ -416,7 +418,7 @@ export function IntroScreen({ onComplete, checking = false }: Props) {
                 ]}
               >
                 <LinearGradient
-                  colors={[luxury.goldPale, luxury.goldBright, luxury.gold, luxury.goldDeep] as const}
+                  colors={[luxury.maroon, luxury.maroonDeep, "#260611"] as const}
                   locations={[0, 0.28, 0.72, 1]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
@@ -481,8 +483,8 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: luxury.goldBright,
-    shadowColor: luxury.gold,
+    backgroundColor: luxury.maroon,
+    shadowColor: luxury.maroon,
     shadowOpacity: 0.85,
     shadowRadius: 7
   },
@@ -509,20 +511,20 @@ const styles = StyleSheet.create({
     width: "70%",
     height: "70%",
     borderRadius: 999,
-    backgroundColor: "rgba(201,164,95,0.11)",
+    backgroundColor: "rgba(131,27,66,0.10)",
     borderWidth: 1,
     borderColor: "rgba(241,221,168,0.12)"
   },
   orbitOuter: {
     position: "absolute",
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.24)",
+    borderColor: "rgba(255,255,255,0.25)",
     borderStyle: "dashed"
   },
   orbitMiddle: {
     position: "absolute",
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.18)"
+    borderColor: "rgba(131,27,66,0.58)"
   },
   orbitNodeGold: {
     position: "absolute",
@@ -553,7 +555,7 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: luxury.gold
+    backgroundColor: "#FFFFFF"
   },
   orbitMiddleNode: {
     position: "absolute",
@@ -562,7 +564,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: luxury.goldBright
+    backgroundColor: luxury.maroon
   },
   emblemPlate: {
     borderWidth: 1,
@@ -609,9 +611,9 @@ const styles = StyleSheet.create({
     marginBottom: 7
   },
   emblemCaption: {
-    color: "rgba(241,221,168,0.50)",
+    color: "rgba(242,212,119,0.80)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 6,
+    fontSize: 8,
     fontWeight: "800",
     letterSpacing: 2.1
   },
@@ -683,10 +685,10 @@ const styles = StyleSheet.create({
   },
   description: {
     maxWidth: 540,
-    color: "rgba(231,228,220,0.55)",
+    color: "rgba(224,188,101,0.86)",
     fontFamily: fontFamilies.arabic,
-    fontSize: 11,
-    lineHeight: 21,
+    fontSize: 14,
+    lineHeight: 27,
     textAlign: "center",
     writingDirection: "rtl",
     marginTop: 9
@@ -737,17 +739,17 @@ const styles = StyleSheet.create({
     alignItems: "center"
   },
   progressLabel: {
-    color: "rgba(241,221,168,0.46)",
+    color: "rgba(242,212,119,0.80)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.7
   },
   progressValue: {
     minWidth: 30,
-    color: "rgba(241,221,168,0.66)",
+    color: "rgba(242,212,119,0.90)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
+    fontSize: 9,
     fontWeight: "700",
     textAlign: "right"
   },
@@ -799,13 +801,13 @@ const styles = StyleSheet.create({
     gap: 12
   },
   enterText: {
-    color: "#17130D",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabicBold,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: "700"
   },
   enterArrow: {
-    color: "#30230F",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.latinBold,
     fontSize: 16,
     fontWeight: "800"
@@ -824,14 +826,14 @@ const styles = StyleSheet.create({
     backgroundColor: luxury.goldBright
   },
   loadingText: {
-    color: "rgba(248,246,239,0.72)",
+    color: "rgba(248,232,180,0.92)",
     fontFamily: fontFamilies.arabicMedium,
-    fontSize: 10
+    fontSize: 11
   },
   footer: {
-    color: "rgba(231,228,220,0.28)",
+    color: "rgba(224,188,101,0.72)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 6,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.6,
     textAlign: "center"
