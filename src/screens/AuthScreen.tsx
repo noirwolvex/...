@@ -13,7 +13,7 @@ import {
   View,
   useWindowDimensions
 } from "react-native";
-import { BlurTargetView, BlurView } from "expo-blur";
+import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandMark } from "../components/BrandMark";
@@ -74,8 +74,8 @@ function FormField({
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <View style={[styles.inputShell, focused && styles.inputShellFocused]}>
-        <View style={[styles.inputGlyph, focused && styles.inputGlyphFocused]}>
-          <Text style={[styles.inputGlyphText, focused && styles.inputGlyphTextFocused]}>
+        <View style={[styles.inputIcon, focused && styles.inputIconFocused]}>
+          <Text style={[styles.inputIconText, focused && styles.inputIconTextFocused]}>
             {icon}
           </Text>
         </View>
@@ -83,7 +83,7 @@ function FormField({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="rgba(235,231,220,0.34)"
+          placeholderTextColor="rgba(239,235,224,0.34)"
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
@@ -109,7 +109,7 @@ function FormField({
 
 export function AuthScreen({ onSubmit }: Props) {
   const { width } = useWindowDimensions();
-  const isWide = width >= 980;
+  const isWide = width >= 1040;
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -120,23 +120,18 @@ export function AuthScreen({ onSubmit }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [focusedField, setFocusedField] = useState<string | null>(null);
-  const [tabWidth, setTabWidth] = useState(0);
 
-  const backgroundRef = useRef<React.ElementRef<typeof View> | null>(null);
   const brandEntry = useRef(new Animated.Value(0)).current;
   const heroEntry = useRef(new Animated.Value(0)).current;
   const panelEntry = useRef(new Animated.Value(0)).current;
   const ambientMotion = useRef(new Animated.Value(0)).current;
-  const ringRotation = useRef(new Animated.Value(0)).current;
-  const tabProgress = useRef(new Animated.Value(0)).current;
-  const formTransition = useRef(new Animated.Value(1)).current;
   const buttonScale = useRef(new Animated.Value(1)).current;
+  const formMotion = useRef(new Animated.Value(1)).current;
 
   const isSignUp = mode === "sign-up";
-  const tabItemWidth = Math.max(0, (tabWidth - 10) / 2);
 
   useEffect(() => {
-    const entrance = Animated.stagger(130, [
+    const entrance = Animated.stagger(145, [
       Animated.timing(brandEntry, {
         toValue: 1,
         duration: 620,
@@ -151,69 +146,48 @@ export function AuthScreen({ onSubmit }: Props) {
       }),
       Animated.timing(panelEntry, {
         toValue: 1,
-        duration: 820,
+        duration: 760,
         easing: Easing.out(Easing.cubic),
         useNativeDriver
       })
     ]);
-    const drift = Animated.loop(
+
+    const atmosphere = Animated.loop(
       Animated.sequence([
         Animated.timing(ambientMotion, {
           toValue: 1,
-          duration: 7200,
+          duration: 8000,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver
         }),
         Animated.timing(ambientMotion, {
           toValue: 0,
-          duration: 7200,
+          duration: 8000,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver
         })
       ])
     );
-    const orbit = Animated.loop(
-      Animated.timing(ringRotation, {
-        toValue: 1,
-        duration: 36000,
-        easing: Easing.linear,
-        useNativeDriver
-      })
-    );
 
     entrance.start();
-    drift.start();
-    orbit.start();
+    atmosphere.start();
     return () => {
       entrance.stop();
-      drift.stop();
-      orbit.stop();
+      atmosphere.stop();
     };
-  }, [ambientMotion, brandEntry, heroEntry, panelEntry, ringRotation]);
+  }, [ambientMotion, brandEntry, heroEntry, panelEntry]);
 
   useEffect(() => {
-    const animation = Animated.spring(tabProgress, {
-      toValue: isSignUp ? 1 : 0,
-      damping: 20,
-      stiffness: 175,
-      mass: 0.82,
-      useNativeDriver
-    });
-    animation.start();
-    return () => animation.stop();
-  }, [isSignUp, tabProgress]);
-
-  useEffect(() => {
-    formTransition.setValue(0);
-    const animation = Animated.timing(formTransition, {
+    formMotion.setValue(0);
+    const transition = Animated.timing(formMotion, {
       toValue: 1,
-      duration: 300,
+      duration: 320,
       easing: Easing.out(Easing.cubic),
       useNativeDriver
     });
-    animation.start();
-    return () => animation.stop();
-  }, [isSignUp, formTransition]);
+    transition.start();
+    return () => transition.stop();
+  }, [isSignUp, formMotion]);
 
   const switchMode = (nextMode: AuthMode) => {
     if (busy || nextMode === mode) return;
@@ -280,55 +254,39 @@ export function AuthScreen({ onSubmit }: Props) {
         ? 2
         : 1;
 
-  const ambientY = ambientMotion.interpolate({
+  const driftY = ambientMotion.interpolate({
     inputRange: [0, 1],
-    outputRange: [-14, 22]
+    outputRange: [-18, 20]
   });
-  const ambientX = ambientMotion.interpolate({
+  const driftX = ambientMotion.interpolate({
     inputRange: [0, 1],
-    outputRange: [20, -22]
+    outputRange: [12, -18]
   });
-  const orbitAngle = ringRotation.interpolate({
+  const formOpacity = formMotion;
+  const formTranslateY = formMotion.interpolate({
     inputRange: [0, 1],
-    outputRange: ["0deg", "360deg"]
-  });
-  const reverseOrbitAngle = ringRotation.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0deg", "-360deg"]
-  });
-  const tabTranslate = tabProgress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, -(tabItemWidth + 2)]
-  });
-  const formOpacity = formTransition;
-  const formLift = formTransition.interpolate({
-    inputRange: [0, 1],
-    outputRange: [10, 0]
+    outputRange: [12, 0]
   });
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={styles.root}>
-        <BlurTargetView ref={backgroundRef} style={StyleSheet.absoluteFill}>
-          <LinearGradient
-            colors={["#07080B", "#11141A", "#08090C"] as const}
-            start={{ x: 0.08, y: 0 }}
-            end={{ x: 0.95, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-          <Animated.View style={[
-            styles.ambientGold,
-            { transform: [{ translateY: ambientY }, { translateX: ambientX }] }
-          ]} />
-          <Animated.View style={[
-            styles.ambientWhite,
-            { transform: [{ translateY: Animated.multiply(ambientY, -1) }] }
-          ]} />
-          <View pointerEvents="none" style={styles.ambientGoldSmall} />
-          <View pointerEvents="none" style={styles.backgroundGrid} />
-        </BlurTargetView>
-
-        <View pointerEvents="none" style={styles.edgeLight} />
+        <LinearGradient
+          colors={["#050609", "#0C0F15", "#08090D"] as const}
+          start={{ x: 0.04, y: 0 }}
+          end={{ x: 0.94, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.ambientGold, { transform: [{ translateY: driftY }, { translateX: driftX }] }]}
+        />
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.ambientWhite, { transform: [{ translateY: Animated.multiply(driftY, -1) }] }]}
+        />
+        <View pointerEvents="none" style={styles.topRule} />
+        <View pointerEvents="none" style={styles.sideRule} />
 
         <KeyboardAvoidingView
           style={styles.keyboardRoot}
@@ -343,23 +301,22 @@ export function AuthScreen({ onSubmit }: Props) {
             keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
             showsVerticalScrollIndicator={false}
           >
-            <View style={[
-              styles.layout,
-              isWide ? styles.layoutWide : styles.layoutNarrow
-            ]}>
-              <View style={[styles.authColumn, !isWide && styles.authColumnCompact]}>
-                <Animated.View style={[
-                  styles.brandHeader,
-                  {
-                    opacity: brandEntry,
-                    transform: [{
-                      translateY: brandEntry.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [-16, 0]
-                      })
-                    }]
-                  }
-                ]}>
+            <View style={[styles.layout, isWide ? styles.layoutWide : styles.layoutNarrow]}>
+              <View style={[styles.brandAndForm, !isWide && styles.brandAndFormCompact]}>
+                <Animated.View
+                  style={[
+                    styles.brandHeader,
+                    {
+                      opacity: brandEntry,
+                      transform: [{
+                        translateY: brandEntry.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [-14, 0]
+                        })
+                      }]
+                    }
+                  ]}
+                >
                   <BrandMark light />
                   <View style={styles.regionPill}>
                     <View style={styles.liveDot} />
@@ -367,90 +324,66 @@ export function AuthScreen({ onSubmit }: Props) {
                   </View>
                 </Animated.View>
 
-                <Animated.View style={[
-                  styles.glassShell,
-                  {
-                    opacity: panelEntry,
-                    transform: [{
-                      translateY: panelEntry.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [30, 0]
-                      })
-                    }, {
-                      scale: panelEntry.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [0.975, 1]
-                      })
-                    }]
-                  }
-                ]}>
-                  <BlurView
-                    tint="dark"
-                    intensity={68}
-                    blurTarget={Platform.OS === "android" ? backgroundRef : undefined}
-                    blurMethod={Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined}
-                    style={styles.glassPanel}
-                  >
+                <Animated.View
+                  style={[
+                    styles.glassShell,
+                    {
+                      opacity: panelEntry,
+                      transform: [{
+                        translateY: panelEntry.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [26, 0]
+                        })
+                      }, {
+                        scale: panelEntry.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [0.985, 1]
+                        })
+                      }]
+                    }
+                  ]}
+                >
+                  <BlurView tint="dark" intensity={46} style={styles.glassPanel}>
                     <LinearGradient
                       colors={[
                         "rgba(255,255,255,0.105)",
                         "rgba(255,255,255,0.035)",
-                        "rgba(255,255,255,0.018)"
+                        "rgba(255,255,255,0.012)"
                       ] as const}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={StyleSheet.absoluteFill}
                     />
-                    <View pointerEvents="none" style={styles.glassTopEdge} />
-                    <View pointerEvents="none" style={styles.glassGlow} />
+                    <View pointerEvents="none" style={styles.panelTopShine} />
+                    <View pointerEvents="none" style={styles.panelGoldGlow} />
 
                     <View style={styles.panelContent}>
-                      <View style={styles.panelEyebrowRow}>
-                        <Text style={styles.panelEyebrow}>
-                          {isSignUp ? "CREATE YOUR PRESENCE" : "MEMBER ACCESS"}
-                        </Text>
-                        <View style={styles.panelEyebrowLine} />
-                        <Text style={styles.panelIndex}>{isSignUp ? "01" : "02"}</Text>
+                      <View style={styles.panelHeadingRow}>
+                        <View>
+                          <Text style={styles.panelEyebrow}>
+                            {isSignUp ? "مساحة جديدة · بداية جديدة" : "مرحباً بعودتك"}
+                          </Text>
+                          <Text style={styles.panelTitle}>
+                            {isSignUp ? "أنشئ حسابك." : "سجّل دخولك."}
+                          </Text>
+                        </View>
+                        <View style={styles.panelIndex}>
+                          <Text style={styles.panelIndexText}>{isSignUp ? "02" : "01"}</Text>
+                        </View>
                       </View>
 
-                      <Text style={styles.panelTitle}>
-                        {isSignUp ? "ابدأ قصتك." : "مرحباً بعودتك."}
-                      </Text>
                       <Text style={styles.panelSubtitle}>
                         {isSignUp
-                          ? "أنشئ حسابك وكن جزءاً من مساحة تجمع المجتمعات والاهتمامات."
-                          : "مساحتك ومجتمعاتك في انتظارك. سجّل الدخول للمتابعة."}
+                          ? "ابدأ ببناء حضورك، واكتشف المجتمعات التي تشاركك اهتماماتك."
+                          : "كل ما يهمك في مجتمعك، أصبح على بُعد خطوة واحدة."}
                       </Text>
 
-                      <View
-                        style={styles.tabsTrack}
-                        onLayout={(event) => setTabWidth(event.nativeEvent.layout.width)}
-                      >
-                        {tabItemWidth > 0 && (
-                          <Animated.View
-                            pointerEvents="none"
-                            style={[
-                              styles.tabIndicator,
-                              {
-                                width: tabItemWidth,
-                                transform: [{ translateX: tabTranslate }]
-                              }
-                            ]}
-                          >
-                            <LinearGradient
-                              colors={["rgba(241,221,168,0.20)", "rgba(201,164,95,0.07)"] as const}
-                              start={{ x: 0, y: 0 }}
-                              end={{ x: 1, y: 1 }}
-                              style={StyleSheet.absoluteFill}
-                            />
-                            <View style={styles.tabIndicatorLine} />
-                          </Animated.View>
-                        )}
+                      <View style={styles.tabsTrack}>
                         <Pressable
                           accessibilityRole="tab"
                           accessibilityState={{ selected: !isSignUp }}
                           onPress={() => switchMode("sign-in")}
-                          style={styles.tab}
+                          style={[styles.tab, !isSignUp && styles.tabActive]}
                         >
                           <Text style={[styles.tabText, !isSignUp && styles.tabTextActive]}>
                             تسجيل الدخول
@@ -460,24 +393,26 @@ export function AuthScreen({ onSubmit }: Props) {
                           accessibilityRole="tab"
                           accessibilityState={{ selected: isSignUp }}
                           onPress={() => switchMode("sign-up")}
-                          style={styles.tab}
+                          style={[styles.tab, isSignUp && styles.tabActive]}
                         >
                           <Text style={[styles.tabText, isSignUp && styles.tabTextActive]}>
-                            حساب جديد
+                            إنشاء حساب
                           </Text>
                         </Pressable>
                       </View>
 
-                      <Animated.View style={{
-                        opacity: formOpacity,
-                        transform: [{ translateY: formLift }]
-                      }}>
+                      <Animated.View
+                        style={{
+                          opacity: formOpacity,
+                          transform: [{ translateY: formTranslateY }]
+                        }}
+                      >
                         {isSignUp && (
                           <FormField
                             label="الاسم الظاهر"
                             value={displayName}
                             onChangeText={setDisplayName}
-                            placeholder="كيف سيعرفك المجتمع؟"
+                            placeholder="الاسم الذي سيعرفك به الآخرون"
                             icon="✦"
                             textContentType="name"
                             maxLength={40}
@@ -501,7 +436,6 @@ export function AuthScreen({ onSubmit }: Props) {
                           focused={focusedField === "email"}
                           onFocus={() => setFocusedField("email")}
                           onBlur={() => setFocusedField(null)}
-                          returnKeyType="next"
                         />
 
                         <FormField
@@ -581,10 +515,7 @@ export function AuthScreen({ onSubmit }: Props) {
                               style={styles.termsRow}
                               hitSlop={6}
                             >
-                              <View style={[
-                                styles.checkbox,
-                                acceptedTerms && styles.checkboxChecked
-                              ]}>
+                              <View style={[styles.checkbox, acceptedTerms && styles.checkboxChecked]}>
                                 {acceptedTerms && <Text style={styles.checkboxTick}>✓</Text>}
                               </View>
                               <Text style={styles.termsText}>
@@ -634,7 +565,7 @@ export function AuthScreen({ onSubmit }: Props) {
                               ) : (
                                 <>
                                   <Text style={styles.submitText}>
-                                    {isSignUp ? "إنشاء حسابك الآن" : "الدخول إلى مساحتك"}
+                                    {isSignUp ? "إنشاء حسابك الآن" : "الدخول إلى حسابك"}
                                   </Text>
                                   <Text style={styles.submitArrow}>↗</Text>
                                 </>
@@ -645,8 +576,8 @@ export function AuthScreen({ onSubmit }: Props) {
 
                         <Text style={styles.securityNote}>
                           {isSignUp
-                            ? "إنشاء الحساب مباشر — لا يلزم تفعيل البريد في هذه المرحلة."
-                            : "جلسة آمنة • بياناتك تبقى تحت سيطرتك"}
+                            ? "إنشاء الحساب مباشر في هذه المرحلة."
+                            : "WOLVEX SOCIAL  ·  مساحة أقرب لما يهمك"}
                         </Text>
                       </Animated.View>
                     </View>
@@ -655,112 +586,106 @@ export function AuthScreen({ onSubmit }: Props) {
 
                 <View style={styles.authFooter}>
                   <Text style={styles.authFooterText}>© WOLVEX SOCIAL</Text>
-                  <View style={styles.footerDivider} />
+                  <View style={styles.footerDot} />
                   <Text style={styles.authFooterText}>BUILT FOR THE GCC</Text>
                 </View>
               </View>
 
-              <View style={[
-                styles.visualColumn,
-                !isWide && styles.visualColumnCompact
-              ]}>
-                <Animated.View style={[
-                  styles.visualTopline,
-                  {
-                    opacity: heroEntry,
-                    transform: [{
-                      translateY: heroEntry.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [16, 0]
-                      })
-                    }]
-                  }
-                ]}>
+              <View style={[styles.visualColumn, !isWide && styles.visualColumnCompact]}>
+                <Animated.View
+                  style={[
+                    styles.visualCopy,
+                    {
+                      opacity: heroEntry,
+                      transform: [{
+                        translateY: heroEntry.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [18, 0]
+                        })
+                      }]
+                    }
+                  ]}
+                >
                   <View style={styles.visualEyebrow}>
-                    <View style={styles.visualEyebrowDot} />
-                    <Text style={styles.visualEyebrowText}>A NEW SOCIAL STANDARD</Text>
+                    <View style={styles.visualEyebrowLine} />
+                    <Text style={styles.visualEyebrowText}>A SOCIAL SPACE, REIMAGINED</Text>
                   </View>
                   <Text style={[styles.visualTitle, !isWide && styles.visualTitleCompact]}>
-                    مكانك بين{"\n"}
-                    <Text style={styles.visualTitleGold}>الأشخاص الذين يشبهونك.</Text>
+                    مساحة تجمع
+                    {"\n"}
+                    <Text style={styles.visualTitleGold}>ما يهمّك.</Text>
                   </Text>
                   <Text style={styles.visualDescription}>
-                    منصة خليجية بروح عالمية. اكتشف المجتمعات، شارك اهتماماتك، وابنِ علاقات لها معنى.
+                    اكتشف مجتمعات جديدة، شارك اهتماماتك، واصنع علاقات تبدأ من الأشياء التي تجمعنا.
                   </Text>
                 </Animated.View>
 
-                <View style={[
-                  styles.artStage,
-                  !isWide && styles.artStageCompact
-                ]}>
-                  <Animated.View style={[
-                    styles.artOuterOrbit,
-                    { transform: [{ rotate: orbitAngle }] }
-                  ]}>
-                    <View style={styles.artOrbitDotTop} />
-                    <View style={styles.artOrbitDotBottom} />
-                    <View style={styles.artOrbitDotSide} />
-                  </Animated.View>
-                  <Animated.View style={[
-                    styles.artInnerOrbit,
-                    { transform: [{ rotate: reverseOrbitAngle }] }
-                  ]}>
-                    <View style={styles.artInnerDot} />
-                  </Animated.View>
-                  <View style={styles.artGlow} />
-                  <LinearGradient
-                    colors={["rgba(241,221,168,0.20)", "rgba(201,164,95,0.06)", "rgba(255,255,255,0.02)"] as const}
-                    start={{ x: 0.1, y: 0 }}
-                    end={{ x: 0.9, y: 1 }}
-                    style={styles.artCore}
-                  >
-                    <View style={styles.artCoreInset}>
-                      <BrandMark light compact />
-                      <Text style={styles.artCoreWord}>WX</Text>
-                      <View style={styles.artCoreRule} />
-                      <Text style={styles.artCoreCaption}>CONNECT  /  CREATE  /  BELONG</Text>
+                <Animated.View
+                  style={[
+                    styles.visualStage,
+                    {
+                      opacity: heroEntry,
+                      transform: [{
+                        translateY: heroEntry.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [24, 0]
+                        })
+                      }]
+                    }
+                  ]}
+                >
+                  <View pointerEvents="none" style={styles.stageHalo} />
+                  <View pointerEvents="none" style={styles.stageOrbit} />
+                  <View style={styles.stageFrame}>
+                    <View style={styles.stageTopRow}>
+                      <Text style={styles.stageSerial}>WX  /  001</Text>
+                      <View style={styles.stageStatus}>
+                        <View style={styles.stageStatusDot} />
+                        <Text style={styles.stageStatusText}>CONNECTED</Text>
+                      </View>
                     </View>
-                  </LinearGradient>
+                    <View style={styles.stageMonogramArea}>
+                      <Text style={styles.stageMonogram}>W</Text>
+                      <View style={styles.stageMonogramRule} />
+                      <Text style={styles.stageMonogramCaption}>WOLVEX SOCIAL</Text>
+                    </View>
+                    <View style={styles.stageBottomRow}>
+                      <View>
+                        <Text style={styles.stageBottomKicker}>YOUR PLACE</Text>
+                        <Text style={styles.stageBottomValue}>Starts here.</Text>
+                      </View>
+                      <View style={styles.stageSpark}>
+                        <Text style={styles.stageSparkText}>✦</Text>
+                      </View>
+                    </View>
+                  </View>
 
-                  <BlurView
-                    tint="dark"
-                    intensity={55}
-                    blurTarget={Platform.OS === "android" ? backgroundRef : undefined}
-                    blurMethod={Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined}
-                    style={[styles.floatingGlass, styles.floatingGlassTop]}
-                  >
-                    <View style={styles.floatingIcon}>
-                      <Text style={styles.floatingIconText}>✦</Text>
+                  <BlurView tint="dark" intensity={38} style={styles.floatCard}>
+                    <View style={styles.floatIcon}>
+                      <Text style={styles.floatIconText}>✦</Text>
                     </View>
-                    <View>
-                      <Text style={styles.floatingLabel}>YOUR COMMUNITY</Text>
-                      <Text style={styles.floatingValue}>Find your circle</Text>
+                    <View style={styles.floatCopy}>
+                      <Text style={styles.floatLabel}>FROM BAHRAIN</Text>
+                      <Text style={styles.floatValue}>To the whole GCC</Text>
                     </View>
+                    <View style={styles.floatAccent} />
                   </BlurView>
-
-                  <BlurView
-                    tint="dark"
-                    intensity={55}
-                    blurTarget={Platform.OS === "android" ? backgroundRef : undefined}
-                    blurMethod={Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined}
-                    style={[styles.floatingGlass, styles.floatingGlassBottom]}
-                  >
-                    <View style={styles.onlineIndicator} />
-                    <View>
-                      <Text style={styles.floatingLabel}>CONNECTED</Text>
-                      <Text style={styles.floatingValue}>Across the GCC</Text>
-                    </View>
-                  </BlurView>
-                </View>
+                </Animated.View>
 
                 <View style={styles.visualFooter}>
-                  <Text style={styles.visualFooterBig}>01</Text>
-                  <View style={styles.visualFooterCopy}>
-                    <Text style={styles.visualFooterTitle}>BE PART OF SOMETHING CLOSER</Text>
-                    <Text style={styles.visualFooterText}>من البحرين، إلى الخليج، ثم إلى العالم.</Text>
+                  <View style={styles.visualFooterItem}>
+                    <Text style={styles.visualFooterNumber}>01</Text>
+                    <Text style={styles.visualFooterLabel}>مجتمعات</Text>
                   </View>
-                  <View style={styles.visualFooterStar}>
-                    <Text style={styles.visualFooterStarText}>✦</Text>
+                  <View style={styles.visualFooterDivider} />
+                  <View style={styles.visualFooterItem}>
+                    <Text style={styles.visualFooterNumber}>02</Text>
+                    <Text style={styles.visualFooterLabel}>اهتمامات</Text>
+                  </View>
+                  <View style={styles.visualFooterDivider} />
+                  <View style={styles.visualFooterItem}>
+                    <Text style={styles.visualFooterNumber}>03</Text>
+                    <Text style={styles.visualFooterLabel}>علاقات</Text>
                   </View>
                 </View>
               </View>
@@ -789,95 +714,88 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 28,
-    paddingVertical: 26
+    paddingHorizontal: 34,
+    paddingVertical: 30
   },
   scrollContentCompact: {
     paddingHorizontal: 18,
     paddingVertical: 18
   },
-  backgroundGrid: {
-    position: "absolute",\n    top: 0,\n    right: 0,\n    bottom: 0,\n    left: 0,
-    opacity: 0.16,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: "rgba(255,255,255,0.025)"
-  },
-  edgeLight: {
+  topRule: {
     position: "absolute",
     top: 0,
-    left: 0,
-    right: 0,
+    left: 28,
+    right: 28,
     height: 1,
-    backgroundColor: "rgba(241,221,168,0.30)"
+    backgroundColor: "rgba(242,221,169,0.25)"
+  },
+  sideRule: {
+    position: "absolute",
+    top: "13%",
+    bottom: "13%",
+    left: 28,
+    width: 1,
+    backgroundColor: "rgba(255,255,255,0.035)"
   },
   ambientGold: {
     position: "absolute",
-    width: 520,
-    height: 520,
-    borderRadius: 260,
-    backgroundColor: "rgba(169,124,54,0.15)",
-    top: -190,
-    right: -120
+    width: 560,
+    height: 560,
+    borderRadius: 280,
+    backgroundColor: "rgba(181,133,62,0.13)",
+    top: -240,
+    right: -190
   },
   ambientWhite: {
     position: "absolute",
-    width: 420,
-    height: 420,
-    borderRadius: 210,
-    backgroundColor: "rgba(233,222,195,0.055)",
-    bottom: -170,
-    left: -140
-  },
-  ambientGoldSmall: {
-    position: "absolute",
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    backgroundColor: "rgba(201,164,95,0.065)",
-    top: "42%",
-    left: "34%"
+    width: 390,
+    height: 390,
+    borderRadius: 195,
+    backgroundColor: "rgba(245,239,224,0.045)",
+    bottom: -210,
+    left: -150
   },
   layout: {
     width: "100%",
-    maxWidth: 1240,
+    maxWidth: 1320,
     alignItems: "center",
-    gap: 56
+    gap: 66
   },
   layoutWide: {
     flexDirection: "row-reverse",
     justifyContent: "space-between",
-    minHeight: 710
+    alignItems: "center",
+    minHeight: 740
   },
   layoutNarrow: {
     flexDirection: "column-reverse",
-    gap: 24
+    gap: 28
   },
-  authColumn: {
-    flex: 1,
+  brandAndForm: {
     width: "100%",
-    maxWidth: 490,
-    gap: 22
+    maxWidth: 510,
+    gap: 24,
+    flexShrink: 0
   },
-  authColumnCompact: {
-    maxWidth: 520,
+  brandAndFormCompact: {
+    maxWidth: 560,
     gap: 16
   },
   brandHeader: {
+    minHeight: 56,
     flexDirection: "row-reverse",
     alignItems: "center",
-    justifyContent: "space-between",
-    minHeight: 52
+    justifyContent: "space-between"
   },
   regionPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.17)",
+    borderColor: "rgba(242,221,169,0.20)",
     backgroundColor: "rgba(255,255,255,0.035)"
   },
   liveDot: {
@@ -886,194 +804,180 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: luxury.goldBright,
     shadowColor: luxury.gold,
-    shadowOpacity: 0.8,
-    shadowRadius: 6
+    shadowOpacity: 0.9,
+    shadowRadius: 7
   },
   regionText: {
-    color: "rgba(241,221,168,0.76)",
+    color: "rgba(242,221,169,0.78)",
     fontFamily: fontFamilies.latinBold,
     fontSize: 8,
-    fontWeight: "800",
-    letterSpacing: 1.4
+    letterSpacing: 1.5
   },
   glassShell: {
-    borderRadius: 30,
+    borderRadius: 28,
     shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 24 },
-    shadowOpacity: 0.42,
-    shadowRadius: 34,
+    shadowOffset: { width: 0, height: 26 },
+    shadowOpacity: 0.48,
+    shadowRadius: 38,
     elevation: 18
   },
   glassPanel: {
-    borderRadius: 30,
+    borderRadius: 28,
     borderWidth: 1,
-    borderColor: "rgba(248,235,203,0.22)",
-    backgroundColor: "rgba(13,15,20,0.72)",
+    borderColor: "rgba(242,221,169,0.23)",
+    backgroundColor: "rgba(13,15,20,0.90)",
     overflow: "hidden"
   },
-  glassTopEdge: {
+  panelTopShine: {
     position: "absolute",
     top: 0,
-    left: 28,
-    right: 28,
+    left: 30,
+    right: 30,
     height: 1,
-    backgroundColor: "rgba(255,248,227,0.45)"
+    backgroundColor: "rgba(255,247,226,0.38)"
   },
-  glassGlow: {
+  panelGoldGlow: {
     position: "absolute",
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    top: -180,
-    right: -70,
-    backgroundColor: "rgba(201,164,95,0.14)"
+    top: -130,
+    right: -100,
+    width: 260,
+    height: 220,
+    borderRadius: 150,
+    backgroundColor: "rgba(201,164,95,0.055)"
   },
   panelContent: {
-    paddingHorizontal: 30,
-    paddingTop: 30,
-    paddingBottom: 26,
-    gap: 15
+    paddingHorizontal: 34,
+    paddingVertical: 32
   },
-  panelEyebrowRow: {
-    flexDirection: "row",
+  panelHeadingRow: {
+    flexDirection: "row-reverse",
     alignItems: "center",
-    gap: 9
+    justifyContent: "space-between",
+    gap: 12
   },
   panelEyebrow: {
     color: luxury.goldBright,
-    fontFamily: fontFamilies.latinBold,
-    fontSize: 8,
-    fontWeight: "800",
-    letterSpacing: 1.8
-  },
-  panelEyebrowLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "rgba(241,221,168,0.22)"
-  },
-  panelIndex: {
-    color: "rgba(241,221,168,0.48)",
-    fontFamily: fontFamilies.latinSemiBold,
-    fontSize: 9,
-    fontWeight: "700",
-    letterSpacing: 1.2
+    fontFamily: fontFamilies.arabicSemiBold,
+    fontSize: 12,
+    marginBottom: 8,
+    textAlign: "right",
+    writingDirection: "rtl"
   },
   panelTitle: {
     color: luxury.white,
     fontFamily: fontFamilies.arabicBold,
-    fontSize: 30,
+    fontSize: 31,
     lineHeight: 44,
-    fontWeight: "700",
     textAlign: "right",
-    writingDirection: "rtl",
-    marginTop: 1
+    writingDirection: "rtl"
   },
-  panelSubtitle: {
-    color: "rgba(231,228,220,0.64)",
-    fontFamily: fontFamilies.arabic,
-    fontSize: 12,
-    lineHeight: 22,
-    textAlign: "right",
-    writingDirection: "rtl",
-    marginTop: -8
-  },
-  tabsTrack: {
-    height: 49,
-    padding: 4,
+  panelIndex: {
+    width: 47,
+    height: 47,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.075)",
-    backgroundColor: "rgba(0,0,0,0.25)",
-    flexDirection: "row-reverse",
-    position: "relative",
-    marginBottom: 3
+    borderColor: "rgba(242,221,169,0.25)",
+    backgroundColor: "rgba(201,164,95,0.09)",
+    alignItems: "center",
+    justifyContent: "center"
   },
-  tabIndicator: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    bottom: 4,
-    borderRadius: 11,
+  panelIndexText: {
+    color: luxury.goldBright,
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 13,
+    letterSpacing: 1
+  },
+  panelSubtitle: {
+    color: "rgba(231,226,215,0.70)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 12,
+    lineHeight: 23,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginTop: 10,
+    marginBottom: 24
+  },
+  tabsTrack: {
+    minHeight: 53,
+    flexDirection: "row",
+    borderRadius: 16,
+    padding: 4,
+    marginBottom: 22,
+    backgroundColor: "rgba(0,0,0,0.30)",
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.24)",
-    overflow: "hidden"
-  },
-  tabIndicatorLine: {
-    position: "absolute",
-    left: 14,
-    right: 14,
-    top: 0,
-    height: 1,
-    backgroundColor: "rgba(255,246,221,0.56)"
+    borderColor: "rgba(255,255,255,0.065)"
   },
   tab: {
     flex: 1,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 1
+    paddingHorizontal: 8
+  },
+  tabActive: {
+    backgroundColor: "rgba(201,164,95,0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.18)"
   },
   tabText: {
-    color: "rgba(231,228,220,0.48)",
-    fontFamily: fontFamilies.arabicSemiBold,
-    fontSize: 11,
-    fontWeight: "600"
+    color: "rgba(231,226,215,0.58)",
+    fontFamily: fontFamilies.arabicMedium,
+    fontSize: 12
   },
   tabTextActive: {
     color: luxury.goldPale,
-    fontWeight: "700"
+    fontFamily: fontFamilies.arabicBold
   },
   field: {
-    gap: 8
+    marginBottom: 15
   },
   fieldLabel: {
-    color: "rgba(248,246,239,0.88)",
+    color: "rgba(248,247,242,0.86)",
     fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 11,
-    fontWeight: "600",
     textAlign: "right",
     writingDirection: "rtl",
-    paddingRight: 2
+    marginBottom: 8
   },
   inputShell: {
-    minHeight: 56,
+    minHeight: 57,
     flexDirection: "row-reverse",
     alignItems: "center",
     borderRadius: 15,
-    paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.095)",
-    backgroundColor: "rgba(3,4,7,0.28)"
+    borderColor: "rgba(255,255,255,0.10)",
+    backgroundColor: "rgba(0,0,0,0.27)",
+    paddingHorizontal: 10
   },
   inputShellFocused: {
-    borderColor: "rgba(241,221,168,0.62)",
-    backgroundColor: "rgba(201,164,95,0.075)",
+    borderColor: "rgba(242,221,169,0.58)",
+    backgroundColor: "rgba(201,164,95,0.055)",
     shadowColor: luxury.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.16,
-    shadowRadius: 12,
-    elevation: 3
+    shadowOpacity: 0.13,
+    shadowRadius: 10,
+    elevation: 2
   },
-  inputGlyph: {
-    width: 30,
-    height: 30,
-    borderRadius: 10,
+  inputIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.055)",
+    backgroundColor: "rgba(255,255,255,0.045)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)"
+    borderColor: "rgba(255,255,255,0.045)"
   },
-  inputGlyphFocused: {
-    backgroundColor: "rgba(201,164,95,0.16)",
-    borderColor: "rgba(241,221,168,0.25)"
+  inputIconFocused: {
+    backgroundColor: "rgba(201,164,95,0.15)",
+    borderColor: "rgba(242,221,169,0.20)"
   },
-  inputGlyphText: {
-    color: "rgba(241,221,168,0.65)",
+  inputIconText: {
+    color: "rgba(242,221,169,0.72)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "800"
   },
-  inputGlyphTextFocused: {
+  inputIconTextFocused: {
     color: luxury.goldPale
   },
   input: {
@@ -1083,8 +987,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 0,
     color: luxury.white,
-    fontSize: 12,
-    fontWeight: "500"
+    fontSize: 13
   },
   inputLtr: {
     fontFamily: fontFamilies.latinMedium,
@@ -1096,80 +999,75 @@ const styles = StyleSheet.create({
   },
   visibilityButton: {
     paddingHorizontal: 8,
-    paddingVertical: 7
+    paddingVertical: 8
   },
   visibilityText: {
     color: luxury.goldBright,
     fontFamily: fontFamilies.arabicSemiBold,
-    fontSize: 9,
-    fontWeight: "600"
+    fontSize: 10
   },
   strengthMeta: {
     flexDirection: "row-reverse",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: -7
+    marginTop: -3,
+    marginBottom: 8
   },
   strengthCaption: {
-    color: "rgba(231,228,220,0.52)",
+    color: "rgba(231,226,215,0.58)",
     fontFamily: fontFamilies.arabic,
-    fontSize: 9
+    fontSize: 10
   },
   strengthLabel: {
     color: luxury.goldBright,
     fontFamily: fontFamilies.arabicSemiBold,
-    fontSize: 9,
-    fontWeight: "600"
+    fontSize: 10
   },
   strengthTrack: {
     flexDirection: "row-reverse",
-    gap: 5,
-    marginTop: -9,
-    marginBottom: 1
+    gap: 6,
+    marginBottom: 18
   },
   strengthSegment: {
     flex: 1,
-    height: 3,
+    height: 4,
     borderRadius: 3,
     backgroundColor: "rgba(255,255,255,0.10)"
   },
   strengthSegmentActive: {
-    backgroundColor: luxury.gold,
-    shadowColor: luxury.gold,
-    shadowOpacity: 0.35,
-    shadowRadius: 5
+    backgroundColor: luxury.gold
   },
   termsRow: {
     flexDirection: "row-reverse",
     alignItems: "center",
-    justifyContent: "flex-start",
-    gap: 9,
-    marginTop: -1
+    gap: 10,
+    marginTop: 2,
+    marginBottom: 17
   },
   checkbox: {
-    width: 18,
-    height: 18,
-    borderRadius: 5,
+    width: 19,
+    height: 19,
+    borderRadius: 6,
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.38)",
-    backgroundColor: "rgba(255,255,255,0.035)",
+    borderColor: "rgba(242,221,169,0.38)",
     alignItems: "center",
     justifyContent: "center"
   },
   checkboxChecked: {
     backgroundColor: luxury.gold,
-    borderColor: luxury.goldBright
+    borderColor: luxury.gold
   },
   checkboxTick: {
     color: luxury.background,
     fontFamily: fontFamilies.latinBold,
-    fontSize: 11,
-    fontWeight: "900"
+    fontSize: 12
   },
   termsText: {
-    color: "rgba(231,228,220,0.67)",
+    flex: 1,
+    color: "rgba(231,226,215,0.70)",
     fontFamily: fontFamilies.arabic,
-    fontSize: 9,
+    fontSize: 10,
+    textAlign: "right",
     writingDirection: "rtl"
   },
   errorBanner: {
@@ -1177,397 +1075,360 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 9,
     padding: 11,
+    marginBottom: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "rgba(228,124,124,0.28)",
-    backgroundColor: "rgba(228,124,124,0.08)"
+    borderColor: "rgba(240,138,134,0.28)",
+    backgroundColor: "rgba(240,138,134,0.09)"
   },
   errorIcon: {
     color: luxury.danger,
     fontFamily: fontFamilies.latinBold,
-    fontSize: 13,
-    fontWeight: "900"
+    fontSize: 13
   },
   errorText: {
     flex: 1,
-    color: "#F2B1B1",
-    fontFamily: fontFamilies.arabic,
+    color: "#F3B5B1",
+    fontFamily: fontFamilies.arabicMedium,
     fontSize: 10,
-    lineHeight: 18,
+    lineHeight: 17,
     textAlign: "right",
     writingDirection: "rtl"
   },
   submitButton: {
+    marginTop: 3,
     borderRadius: 15,
     overflow: "hidden",
-    marginTop: 1,
     shadowColor: luxury.gold,
-    shadowOffset: { width: 0, height: 9 },
-    shadowOpacity: 0.24,
+    shadowOpacity: 0.27,
     shadowRadius: 17,
+    shadowOffset: { width: 0, height: 8 },
     elevation: 8
   },
   submitPressed: {
     opacity: 0.94
   },
   submitDisabled: {
-    opacity: 0.65
+    opacity: 0.68
   },
   submitGradient: {
     minHeight: 58,
-    paddingHorizontal: 18,
     flexDirection: "row-reverse",
     alignItems: "center",
     justifyContent: "center",
-    gap: 11,
-    overflow: "hidden"
+    gap: 13
   },
   submitShine: {
     position: "absolute",
-    left: 0,
-    right: 0,
     top: 0,
+    left: 24,
+    right: 24,
     height: 1,
-    backgroundColor: "rgba(255,255,255,0.70)"
+    backgroundColor: "rgba(255,255,255,0.82)"
   },
   submitText: {
-    color: "#17130D",
+    color: "#21190D",
     fontFamily: fontFamilies.arabicBold,
-    fontWeight: "700",
-    fontSize: 12
+    fontSize: 13
   },
   submitArrow: {
-    color: "#30230F",
-    fontFamily: fontFamilies.latinBold,
-    fontSize: 18,
-    fontWeight: "700"
+    color: "#32230E",
+    fontFamily: fontFamilies.latinExtraBold,
+    fontSize: 17
   },
   securityNote: {
-    color: "rgba(231,228,220,0.38)",
+    color: "rgba(231,226,215,0.42)",
     fontFamily: fontFamilies.arabic,
     fontSize: 9,
-    lineHeight: 17,
     textAlign: "center",
     writingDirection: "rtl",
-    marginTop: -1
+    marginTop: 14
   },
   authFooter: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 11,
-    paddingVertical: 2
+    gap: 10
   },
   authFooterText: {
-    color: "rgba(231,228,220,0.30)",
+    color: "rgba(231,226,215,0.32)",
     fontFamily: fontFamilies.latinBold,
     fontSize: 7,
-    letterSpacing: 1.4,
-    fontWeight: "700"
+    letterSpacing: 1.3
   },
-  footerDivider: {
+  footerDot: {
     width: 3,
     height: 3,
     borderRadius: 2,
-    backgroundColor: "rgba(201,164,95,0.65)"
+    backgroundColor: "rgba(242,221,169,0.56)"
   },
   visualColumn: {
-    flex: 1.1,
+    flex: 1,
+    width: "100%",
     maxWidth: 620,
-    minHeight: 620,
     justifyContent: "center",
-    paddingVertical: 20
+    paddingTop: 20,
+    paddingBottom: 20
   },
   visualColumnCompact: {
-    width: "100%",
-    maxWidth: 540,
-    minHeight: 0,
-    paddingVertical: 4,
-    alignItems: "center"
+    maxWidth: 600,
+    paddingTop: 8,
+    paddingBottom: 0
   },
-  visualTopline: {
+  visualCopy: {
     alignItems: "flex-end",
-    width: "100%"
+    marginBottom: 28
   },
   visualEyebrow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
+    gap: 10,
     marginBottom: 17
   },
-  visualEyebrowDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: luxury.goldBright,
-    shadowColor: luxury.gold,
-    shadowOpacity: 0.9,
-    shadowRadius: 7
+  visualEyebrowLine: {
+    width: 28,
+    height: 1,
+    backgroundColor: luxury.gold
   },
   visualEyebrowText: {
-    color: "rgba(241,221,168,0.68)",
+    color: "rgba(242,221,169,0.72)",
     fontFamily: fontFamilies.latinBold,
     fontSize: 8,
-    fontWeight: "800",
-    letterSpacing: 2.2
+    letterSpacing: 1.7
   },
   visualTitle: {
     color: luxury.white,
     fontFamily: fontFamilies.arabicBold,
-    fontSize: 43,
-    lineHeight: 64,
-    fontWeight: "700",
+    fontSize: 48,
+    lineHeight: 72,
     textAlign: "right",
     writingDirection: "rtl",
     letterSpacing: -0.5
   },
+  visualTitleCompact: {
+    fontSize: 34,
+    lineHeight: 52
+  },
   visualTitleGold: {
     color: luxury.goldBright
   },
-  visualTitleCompact: {
-    fontSize: 28,
-    lineHeight: 41
-  },
   visualDescription: {
-    maxWidth: 470,
-    color: "rgba(231,228,220,0.61)",
+    color: "rgba(231,226,215,0.65)",
     fontFamily: fontFamilies.arabic,
     fontSize: 13,
-    lineHeight: 25,
+    lineHeight: 26,
     textAlign: "right",
     writingDirection: "rtl",
-    marginTop: 10
+    maxWidth: 470,
+    marginTop: 8
   },
-  artStage: {
-    width: 350,
-    height: 350,
+  visualStage: {
+    width: "100%",
+    maxWidth: 490,
+    height: 310,
     alignSelf: "center",
-    alignItems: "center",
-    justifyContent: "center",
-    marginVertical: 8
-  },
-  artStageCompact: {
-    width: 320,
-    height: 300,
-    marginVertical: -2
-  },
-  artOuterOrbit: {
-    position: "absolute",
-    width: 318,
-    height: 318,
-    borderRadius: 159,
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.20)",
-    borderStyle: "dashed"
-  },
-  artInnerOrbit: {
-    position: "absolute",
-    width: 252,
-    height: 252,
-    borderRadius: 126,
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.16)"
-  },
-  artOrbitDotTop: {
-    position: "absolute",
-    top: 39,
-    right: 64,
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-    backgroundColor: luxury.goldBright,
-    shadowColor: luxury.gold,
-    shadowOpacity: 0.9,
-    shadowRadius: 11
-  },
-  artOrbitDotBottom: {
-    position: "absolute",
-    bottom: 31,
-    left: 72,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: luxury.gold,
-    shadowColor: luxury.gold,
-    shadowOpacity: 0.9,
-    shadowRadius: 8
-  },
-  artOrbitDotSide: {
-    position: "absolute",
-    left: 22,
-    top: 140,
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: "#FFFFFF",
-    opacity: 0.7
-  },
-  artInnerDot: {
-    position: "absolute",
-    top: 28,
-    right: 43,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: "rgba(255,255,255,0.85)"
-  },
-  artGlow: {
-    position: "absolute",
-    width: 210,
-    height: 210,
-    borderRadius: 105,
-    backgroundColor: "rgba(201,164,95,0.12)"
-  },
-  artCore: {
-    width: 184,
-    height: 184,
-    borderRadius: 92,
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.45)",
-    padding: 1,
-    shadowColor: luxury.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.25,
-    shadowRadius: 30,
-    elevation: 10
-  },
-  artCoreInset: {
-    flex: 1,
-    borderRadius: 91,
-    backgroundColor: "rgba(9,10,13,0.90)",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)"
-  },
-  artCoreWord: {
-    color: luxury.goldPale,
-    fontFamily: fontFamilies.latinExtraBold,
-    fontSize: 30,
-    fontWeight: "800",
-    letterSpacing: 6,
-    marginTop: 9,
-    marginLeft: 6
-  },
-  artCoreRule: {
-    width: 42,
-    height: 1,
-    backgroundColor: luxury.gold,
-    marginTop: 9,
-    marginBottom: 7
-  },
-  artCoreCaption: {
-    color: "rgba(241,221,168,0.48)",
-    fontFamily: fontFamilies.latinBold,
-    fontSize: 5,
-    fontWeight: "700",
-    letterSpacing: 1.3
-  },
-  floatingGlass: {
-    position: "absolute",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 11,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.22)",
-    backgroundColor: "rgba(17,19,24,0.66)",
-    overflow: "hidden",
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.25,
-    shadowRadius: 15
-  },
-  floatingGlassTop: {
-    top: 46,
-    right: -4
-  },
-  floatingGlassBottom: {
-    bottom: 43,
-    left: 0
-  },
-  floatingIcon: {
-    width: 29,
-    height: 29,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(201,164,95,0.17)",
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.22)"
-  },
-  floatingIconText: {
-    color: luxury.goldBright,
-    fontSize: 13
-  },
-  floatingLabel: {
-    color: "rgba(241,221,168,0.56)",
-    fontFamily: fontFamilies.latinBold,
-    fontSize: 6,
-    fontWeight: "800",
-    letterSpacing: 1.3
-  },
-  floatingValue: {
-    color: luxury.white,
-    fontFamily: fontFamilies.latinBold,
-    fontSize: 9,
-    fontWeight: "700",
-    marginTop: 3
-  },
-  onlineIndicator: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: "#8BC5A7",
-    shadowColor: "#8BC5A7",
-    shadowOpacity: 0.9,
-    shadowRadius: 6
-  },
-  visualFooter: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: "rgba(241,221,168,0.13)",
-    paddingTop: 17,
-    gap: 13
-  },
-  visualFooterBig: {
-    color: "rgba(241,221,168,0.34)",
-    fontFamily: fontFamilies.latin,
-    fontSize: 26,
-    fontWeight: "300"
-  },
-  visualFooterCopy: {
-    flex: 1,
-    gap: 4
-  },
-  visualFooterTitle: {
-    color: "rgba(241,221,168,0.73)",
-    fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
-    fontWeight: "800",
-    letterSpacing: 1.5
-  },
-  visualFooterText: {
-    color: "rgba(231,228,220,0.48)",
-    fontFamily: fontFamilies.arabic,
-    fontSize: 9,
-    textAlign: "right",
-    writingDirection: "rtl"
-  },
-  visualFooterStar: {
-    width: 31,
-    height: 31,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.24)",
     alignItems: "center",
     justifyContent: "center"
   },
-  visualFooterStarText: {
+  stageHalo: {
+    position: "absolute",
+    width: 270,
+    height: 270,
+    borderRadius: 135,
+    backgroundColor: "rgba(201,164,95,0.09)",
+    shadowColor: luxury.gold,
+    shadowOpacity: 0.35,
+    shadowRadius: 55
+  },
+  stageOrbit: {
+    position: "absolute",
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.17)",
+    borderStyle: "dashed"
+  },
+  stageFrame: {
+    width: "76%",
+    maxWidth: 330,
+    height: 255,
+    borderRadius: 24,
+    padding: 22,
+    justifyContent: "space-between",
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.28)",
+    backgroundColor: "rgba(255,255,255,0.045)",
+    overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOpacity: 0.42,
+    shadowRadius: 25,
+    shadowOffset: { width: 0, height: 20 },
+    elevation: 10
+  },
+  stageTopRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center"
+  },
+  stageSerial: {
+    color: "rgba(242,221,169,0.70)",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 8,
+    letterSpacing: 1.3
+  },
+  stageStatus: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6
+  },
+  stageStatusDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: luxury.goldBright
+  },
+  stageStatusText: {
+    color: "rgba(248,247,242,0.48)",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 7,
+    letterSpacing: 1
+  },
+  stageMonogramArea: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: -8
+  },
+  stageMonogram: {
     color: luxury.goldBright,
-    fontSize: 13
+    fontFamily: fontFamilies.latinExtraBold,
+    fontSize: 118,
+    lineHeight: 132,
+    letterSpacing: -12,
+    textShadowColor: "rgba(242,221,169,0.35)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 23
+  },
+  stageMonogramRule: {
+    width: 72,
+    height: 1,
+    backgroundColor: "rgba(242,221,169,0.55)",
+    marginTop: -2,
+    marginBottom: 9
+  },
+  stageMonogramCaption: {
+    color: "rgba(248,247,242,0.56)",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 8,
+    letterSpacing: 3
+  },
+  stageBottomRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end"
+  },
+  stageBottomKicker: {
+    color: "rgba(242,221,169,0.60)",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 7,
+    letterSpacing: 1.6
+  },
+  stageBottomValue: {
+    color: luxury.white,
+    fontFamily: fontFamilies.latinSemiBold,
+    fontSize: 15,
+    marginTop: 3
+  },
+  stageSpark: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.28)",
+    backgroundColor: "rgba(201,164,95,0.10)"
+  },
+  stageSparkText: {
+    color: luxury.goldBright,
+    fontSize: 16
+  },
+  floatCard: {
+    position: "absolute",
+    bottom: 2,
+    right: "2%",
+    minWidth: 205,
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.23)",
+    backgroundColor: "rgba(18,21,28,0.90)",
+    overflow: "hidden"
+  },
+  floatIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(201,164,95,0.15)"
+  },
+  floatIconText: {
+    color: luxury.goldBright,
+    fontSize: 16
+  },
+  floatCopy: {
+    gap: 2
+  },
+  floatLabel: {
+    color: "rgba(242,221,169,0.63)",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 7,
+    letterSpacing: 1.1
+  },
+  floatValue: {
+    color: luxury.white,
+    fontFamily: fontFamilies.latinSemiBold,
+    fontSize: 11
+  },
+  floatAccent: {
+    position: "absolute",
+    right: 0,
+    top: 10,
+    bottom: 10,
+    width: 2,
+    backgroundColor: luxury.gold
+  },
+  visualFooter: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    gap: 20,
+    marginTop: 14,
+    alignSelf: "flex-end"
+  },
+  visualFooterItem: {
+    alignItems: "flex-end",
+    gap: 3
+  },
+  visualFooterNumber: {
+    color: "rgba(242,221,169,0.74)",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 9,
+    letterSpacing: 1
+  },
+  visualFooterLabel: {
+    color: "rgba(231,226,215,0.55)",
+    fontFamily: fontFamilies.arabicMedium,
+    fontSize: 9
+  },
+  visualFooterDivider: {
+    width: 1,
+    height: 27,
+    backgroundColor: "rgba(255,255,255,0.11)"
   }
 });
