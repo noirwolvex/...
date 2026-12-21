@@ -6,7 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { AmbientGeometry } from "../components/AmbientGeometry";
 import { BrandMark } from "../components/BrandMark";
 import type { AuthUser, UserProfile } from "../auth/contracts";
-import { colors, fontFamilies, luxury, radii } from "../theme";
+import { colors, fontFamilies, radii } from "../theme";
 
 type Props = {
   user: AuthUser;
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   profileButton: {
     flexDirection: "row-reverse",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(13,8,15,0.94)",
     borderRadius: 17,
     padding: 15,
     borderWidth: 1,
