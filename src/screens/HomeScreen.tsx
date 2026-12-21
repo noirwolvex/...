@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(131,27,66,0.34)"
   },
   profileButtonIconText: {
-    color: colors.redDeep,
+    color: colors.goldBright,
     fontSize: 19,
     fontWeight: "800"
   },
@@ -240,7 +240,8 @@ const styles = StyleSheet.create({
   },
   profileButtonTitle: {
     color: colors.ink,
-    fontSize: 12,
+    fontFamily: fontFamilies.arabicSemiBold,
+    fontSize: 13,
     fontWeight: "800",
     textAlign: "right",
     writingDirection: "rtl"
