@@ -17,25 +17,25 @@ export const colors = {
   nightSoft: "#192231"
 } as const;
 
-/** Shared luxury identity tokens used by the intro and authentication experience. */
+/** Core visual language for WOLVEX SOCIAL. */
 export const luxury = {
-  background: "#08090C",
-  backgroundRaised: "#101217",
-  surface: "#14171D",
-  surfaceRaised: "#1B1F27",
-  white: "#FAF9F6",
-  whiteSoft: "#E7E4DC",
+  background: "#07080B",
+  backgroundRaised: "#0D1016",
+  surface: "#12151C",
+  surfaceRaised: "#191D25",
+  white: "#F8F7F2",
+  whiteSoft: "#E7E2D7",
   muted: "#A7A39A",
-  mutedDim: "#73736F",
+  mutedDim: "#76746F",
   gold: "#C9A45F",
-  goldBright: "#F1DDA8",
-  goldPale: "#F8EBCB",
+  goldBright: "#F2DDA9",
+  goldPale: "#FFF0CC",
   goldDeep: "#805C2B",
-  border: "rgba(241,221,168,0.22)",
-  glass: "rgba(255,255,255,0.075)",
-  glassStrong: "rgba(255,255,255,0.11)",
-  danger: "#E47C7C",
-  success: "#85C7A5"
+  border: "rgba(242,221,169,0.22)",
+  glass: "rgba(255,255,255,0.055)",
+  glassStrong: "rgba(255,255,255,0.095)",
+  danger: "#F08A86",
+  success: "#8BC9A6"
 } as const;
 
 export const fontFamilies = {
