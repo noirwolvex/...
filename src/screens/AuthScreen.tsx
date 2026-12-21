@@ -929,7 +929,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    color: "#E6B2C0",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 10,
     lineHeight: 17,
