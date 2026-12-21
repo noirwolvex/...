@@ -894,7 +894,7 @@ const styles = StyleSheet.create({
   regionText: {
     color: "rgba(241,221,168,0.76)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.4
   },
@@ -944,7 +944,7 @@ const styles = StyleSheet.create({
   panelEyebrow: {
     color: luxury.goldBright,
     fontFamily: fontFamilies.latinBold,
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.8
   },
@@ -1015,7 +1015,7 @@ const styles = StyleSheet.create({
     zIndex: 1
   },
   tabText: {
-    color: "rgba(231,228,220,0.48)",
+    color: "rgba(224,188,101,0.78)",
     fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 12,
     fontWeight: "600"
@@ -1309,7 +1309,7 @@ const styles = StyleSheet.create({
   visualEyebrowText: {
     color: "rgba(241,221,168,0.68)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 2.2
   },
@@ -1461,7 +1461,7 @@ const styles = StyleSheet.create({
   artCoreCaption: {
     color: "rgba(241,221,168,0.48)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 5,
+    fontSize: 9,
     fontWeight: "700",
     letterSpacing: 1.3
   },
@@ -1507,7 +1507,7 @@ const styles = StyleSheet.create({
   floatingLabel: {
     color: "rgba(241,221,168,0.56)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 6,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.3
   },
@@ -1548,12 +1548,12 @@ const styles = StyleSheet.create({
   visualFooterTitle: {
     color: "rgba(241,221,168,0.73)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.5
   },
   visualFooterText: {
-    color: "rgba(231,228,220,0.48)",
+    color: "rgba(224,188,101,0.78)",
     fontFamily: fontFamilies.arabic,
     fontSize: 9,
     textAlign: "right",
