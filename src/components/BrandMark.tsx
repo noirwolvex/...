@@ -15,12 +15,10 @@ export function BrandMark({ light = false, compact = false }: Props) {
       </View>
       {!compact && (
         <View style={styles.copy}>
-          <Text style={[styles.wordmark, { color: light ? luxury.white : luxury.background }]}>
+          <Text style={[styles.wordmark, { color: light ? luxury.goldBright : luxury.goldDeep }]}>
             WOLVEX
           </Text>
-          <Text style={[styles.subline, { color: light ? "rgba(244,241,233,0.52)" : "#77736B" }]}>
-            SOCIAL
-          </Text>
+          <Text style={styles.subline}>SOCIAL</Text>
         </View>
       )}
     </View>
@@ -31,27 +29,32 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 11
+    gap: 12
   },
   mark: {
-    width: 42,
-    height: 42,
-    borderRadius: 10,
+    width: 46,
+    height: 46,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: luxury.gold,
+    backgroundColor: luxury.maroonDeep,
     borderWidth: 1,
-    borderColor: "rgba(233,221,190,0.60)"
+    borderColor: "rgba(242,212,119,0.64)",
+    shadowColor: luxury.maroon,
+    shadowOpacity: 0.34,
+    shadowRadius: 13,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 5
   },
   markLight: {
-    backgroundColor: "#191C21",
-    borderColor: "rgba(214,193,142,0.48)"
+    backgroundColor: "#090609",
+    borderColor: "rgba(255,255,255,0.32)"
   },
   markLetter: {
-    color: luxury.goldPale,
+    color: luxury.goldBright,
     fontFamily: fontFamilies.latinExtraBold,
-    fontSize: 25,
-    lineHeight: 30,
+    fontSize: 27,
+    lineHeight: 32,
     fontWeight: "800",
     letterSpacing: -2
   },
@@ -63,12 +66,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 18,
     fontWeight: "800",
-    letterSpacing: 2.2
+    letterSpacing: 2.5
   },
   subline: {
+    color: "rgba(242,212,119,0.62)",
     fontFamily: fontFamilies.latinSemiBold,
     fontSize: 8,
     fontWeight: "600",
-    letterSpacing: 2.8
+    letterSpacing: 3.1
   }
 });
