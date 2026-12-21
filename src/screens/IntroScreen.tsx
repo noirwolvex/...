@@ -11,6 +11,7 @@ import {
   useWindowDimensions
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { AmbientGeometry } from "../components/AmbientGeometry";
 import { BrandMark } from "../components/BrandMark";
 import { fontFamilies, luxury, radii } from "../theme";
 
@@ -133,11 +134,12 @@ export function IntroScreen({ onComplete, checking = false }: Props) {
   return (
     <Animated.View style={[styles.root, { opacity: exitOpacity }]}>
       <LinearGradient
-        colors={["#090B0E", "#11151A", "#090B0E"] as const}
+        colors={["#030205", "#08060A", "#030205"] as const}
         start={{ x: 0.04, y: 0 }}
         end={{ x: 0.94, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
+      <AmbientGeometry />
       <View pointerEvents="none" style={styles.topLine} />
       <View pointerEvents="none" style={styles.leftRule} />
 
@@ -250,7 +252,7 @@ const styles = StyleSheet.create({
     left: 34,
     right: 34,
     height: 1,
-    backgroundColor: "rgba(214,193,142,0.25)"
+    backgroundColor: "rgba(237,199,99,0.25)"
   },
   leftRule: {
     position: "absolute",
@@ -278,7 +280,7 @@ const styles = StyleSheet.create({
     backgroundColor: luxury.gold
   },
   headerText: {
-    color: "rgba(220,215,204,0.48)",
+    color: "rgba(224,188,101,0.48)",
     fontFamily: fontFamilies.latinSemiBold,
     fontSize: 8,
     letterSpacing: 1.5
@@ -331,7 +333,7 @@ const styles = StyleSheet.create({
   },
   description: {
     maxWidth: 460,
-    color: "rgba(220,215,204,0.66)",
+    color: "rgba(224,188,101,0.66)",
     fontFamily: fontFamilies.arabic,
     fontSize: 14,
     lineHeight: 28,
@@ -339,7 +341,7 @@ const styles = StyleSheet.create({
     writingDirection: "rtl"
   },
   tagline: {
-    color: "rgba(214,193,142,0.72)",
+    color: "rgba(237,199,99,0.72)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 11,
     marginTop: 25,
@@ -356,7 +358,7 @@ const styles = StyleSheet.create({
     display: "none"
   },
   sideNoteNumber: {
-    color: "rgba(214,193,142,0.76)",
+    color: "rgba(237,199,99,0.76)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 11,
     letterSpacing: 1.5
@@ -364,10 +366,10 @@ const styles = StyleSheet.create({
   sideNoteRule: {
     width: 1,
     height: 72,
-    backgroundColor: "rgba(214,193,142,0.40)"
+    backgroundColor: "rgba(237,199,99,0.40)"
   },
   sideNoteText: {
-    color: "rgba(220,215,204,0.32)",
+    color: "rgba(224,188,101,0.32)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 7,
     letterSpacing: 1.5,
@@ -387,12 +389,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between"
   },
   progressLabel: {
-    color: "rgba(220,215,204,0.54)",
+    color: "rgba(224,188,101,0.54)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 9
   },
   progressNumber: {
-    color: "rgba(214,193,142,0.56)",
+    color: "rgba(237,199,99,0.56)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 8
   },
@@ -422,7 +424,7 @@ const styles = StyleSheet.create({
     backgroundColor: luxury.goldBright
   },
   loadingText: {
-    color: "rgba(220,215,204,0.62)",
+    color: "rgba(224,188,101,0.62)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 10
   },
@@ -433,7 +435,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 18,
     borderRadius: radii.small,
-    backgroundColor: luxury.goldBright,
+    backgroundColor: luxury.maroon,
     alignSelf: "center",
     paddingHorizontal: 30,
     minWidth: 150
@@ -442,17 +444,17 @@ const styles = StyleSheet.create({
     opacity: 0.83
   },
   continueText: {
-    color: "#18150F",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabicBold,
     fontSize: 11
   },
   continueArrow: {
-    color: "#18150F",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.latinMedium,
     fontSize: 15
   },
   footer: {
-    color: "rgba(220,215,204,0.27)",
+    color: "rgba(224,188,101,0.27)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 7,
     letterSpacing: 2.1,
