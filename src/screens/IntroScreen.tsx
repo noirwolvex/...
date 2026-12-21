@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   headerText: {
     color: "rgba(241,221,168,0.70)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.6
   },
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
   emblemCaption: {
     color: "rgba(242,212,119,0.80)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 2.1
   },
@@ -653,7 +653,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: "rgba(241,221,168,0.72)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 2
   },
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
     color: luxury.goldBright
   },
   headlineSecond: {
-    color: "rgba(248,246,239,0.89)",
+    color: "rgba(248,232,180,0.94)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 17,
     lineHeight: 28,
@@ -712,12 +712,12 @@ const styles = StyleSheet.create({
   valueNumber: {
     color: "rgba(241,221,168,0.48)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
+    fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.1
   },
   valueText: {
-    color: "rgba(248,246,239,0.76)",
+    color: "rgba(248,232,180,0.88)",
     fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 9,
     fontWeight: "600"
