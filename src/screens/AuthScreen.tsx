@@ -16,6 +16,7 @@ import {
 import { BlurTargetView, BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AmbientGeometry } from "../components/AmbientGeometry";
 import { BrandMark } from "../components/BrandMark";
 import type { AuthMode } from "../auth/contracts";
 import { fontFamilies, luxury } from "../theme";
@@ -83,7 +84,7 @@ function FormField({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="rgba(235,231,220,0.34)"
+          placeholderTextColor="rgba(224,188,101,0.58)"
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
@@ -311,7 +312,7 @@ export function AuthScreen({ onSubmit }: Props) {
       <View style={styles.root}>
         <BlurTargetView ref={backgroundRef} style={StyleSheet.absoluteFill}>
           <LinearGradient
-            colors={["#07080B", "#11141A", "#08090C"] as const}
+            colors={["#030205", "#08060A", "#030205"] as const}
             start={{ x: 0.08, y: 0 }}
             end={{ x: 0.95, y: 1 }}
             style={StyleSheet.absoluteFill}
@@ -328,6 +329,7 @@ export function AuthScreen({ onSubmit }: Props) {
           <View pointerEvents="none" style={styles.backgroundGrid} />
         </BlurTargetView>
 
+        <AmbientGeometry />
         <View pointerEvents="none" style={styles.edgeLight} />
 
         <KeyboardAvoidingView
@@ -622,7 +624,7 @@ export function AuthScreen({ onSubmit }: Props) {
                             ]}
                           >
                             <LinearGradient
-                              colors={[luxury.goldPale, luxury.goldBright, luxury.gold, luxury.goldDeep] as const}
+                              colors={[luxury.maroon, luxury.maroonDeep, "#260611"] as const}
                               locations={[0, 0.26, 0.72, 1]}
                               start={{ x: 0, y: 0 }}
                               end={{ x: 1, y: 1 }}
@@ -630,7 +632,7 @@ export function AuthScreen({ onSubmit }: Props) {
                             >
                               <View style={styles.submitShine} />
                               {busy ? (
-                                <ActivityIndicator color={luxury.background} />
+                                <ActivityIndicator color={luxury.goldBright} />
                               ) : (
                                 <>
                                   <Text style={styles.submitText}>
@@ -908,7 +910,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     borderWidth: 1,
     borderColor: "rgba(248,235,203,0.22)",
-    backgroundColor: "rgba(13,15,20,0.72)",
+    backgroundColor: "rgba(9,6,10,0.92)",
     overflow: "hidden"
   },
   glassTopEdge: {
@@ -961,18 +963,18 @@ const styles = StyleSheet.create({
   panelTitle: {
     color: luxury.white,
     fontFamily: fontFamilies.arabicBold,
-    fontSize: 30,
-    lineHeight: 44,
+    fontSize: 33,
+    lineHeight: 48,
     fontWeight: "700",
     textAlign: "right",
     writingDirection: "rtl",
     marginTop: 1
   },
   panelSubtitle: {
-    color: "rgba(231,228,220,0.64)",
+    color: "rgba(224,188,101,0.82)",
     fontFamily: fontFamilies.arabic,
-    fontSize: 12,
-    lineHeight: 22,
+    fontSize: 13,
+    lineHeight: 24,
     textAlign: "right",
     writingDirection: "rtl",
     marginTop: -8
@@ -1015,7 +1017,7 @@ const styles = StyleSheet.create({
   tabText: {
     color: "rgba(231,228,220,0.48)",
     fontFamily: fontFamilies.arabicSemiBold,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600"
   },
   tabTextActive: {
@@ -1026,7 +1028,7 @@ const styles = StyleSheet.create({
     gap: 8
   },
   fieldLabel: {
-    color: "rgba(248,246,239,0.88)",
+    color: "rgba(248,232,180,0.96)",
     fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 11,
     fontWeight: "600",
@@ -1079,7 +1081,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minWidth: 0,
-    height: 54,
+    height: 56,
     paddingHorizontal: 12,
     paddingVertical: 0,
     color: luxury.white,
@@ -1111,7 +1113,7 @@ const styles = StyleSheet.create({
     marginTop: -7
   },
   strengthCaption: {
-    color: "rgba(231,228,220,0.52)",
+    color: "rgba(224,188,101,0.76)",
     fontFamily: fontFamilies.arabic,
     fontSize: 9
   },
@@ -1167,9 +1169,9 @@ const styles = StyleSheet.create({
     fontWeight: "900"
   },
   termsText: {
-    color: "rgba(231,228,220,0.67)",
+    color: "rgba(224,188,101,0.84)",
     fontFamily: fontFamilies.arabic,
-    fontSize: 9,
+    fontSize: 10,
     writingDirection: "rtl"
   },
   errorBanner: {
@@ -1190,10 +1192,10 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    color: "#F2B1B1",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabic,
-    fontSize: 10,
-    lineHeight: 18,
+    fontSize: 11,
+    lineHeight: 20,
     textAlign: "right",
     writingDirection: "rtl"
   },
@@ -1214,7 +1216,7 @@ const styles = StyleSheet.create({
     opacity: 0.65
   },
   submitGradient: {
-    minHeight: 58,
+    minHeight: 60,
     paddingHorizontal: 18,
     flexDirection: "row-reverse",
     alignItems: "center",
@@ -1231,22 +1233,22 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.70)"
   },
   submitText: {
-    color: "#17130D",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabicBold,
     fontWeight: "700",
-    fontSize: 12
+    fontSize: 13
   },
   submitArrow: {
-    color: "#30230F",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.latinBold,
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: "700"
   },
   securityNote: {
-    color: "rgba(231,228,220,0.38)",
+    color: "rgba(224,188,101,0.72)",
     fontFamily: fontFamilies.arabic,
-    fontSize: 9,
-    lineHeight: 17,
+    fontSize: 10,
+    lineHeight: 20,
     textAlign: "center",
     writingDirection: "rtl",
     marginTop: -1
@@ -1259,9 +1261,9 @@ const styles = StyleSheet.create({
     paddingVertical: 2
   },
   authFooterText: {
-    color: "rgba(231,228,220,0.30)",
+    color: "rgba(224,188,101,0.68)",
     fontFamily: fontFamilies.latinBold,
-    fontSize: 7,
+    fontSize: 9,
     letterSpacing: 1.4,
     fontWeight: "700"
   },
@@ -1314,8 +1316,8 @@ const styles = StyleSheet.create({
   visualTitle: {
     color: luxury.white,
     fontFamily: fontFamilies.arabicBold,
-    fontSize: 43,
-    lineHeight: 64,
+    fontSize: 46,
+    lineHeight: 68,
     fontWeight: "700",
     textAlign: "right",
     writingDirection: "rtl",
@@ -1325,15 +1327,15 @@ const styles = StyleSheet.create({
     color: luxury.goldBright
   },
   visualTitleCompact: {
-    fontSize: 28,
-    lineHeight: 41
+    fontSize: 30,
+    lineHeight: 44
   },
   visualDescription: {
     maxWidth: 470,
-    color: "rgba(231,228,220,0.61)",
+    color: "rgba(224,188,101,0.84)",
     fontFamily: fontFamilies.arabic,
-    fontSize: 13,
-    lineHeight: 25,
+    fontSize: 14,
+    lineHeight: 28,
     textAlign: "right",
     writingDirection: "rtl",
     marginTop: 10
@@ -1357,7 +1359,7 @@ const styles = StyleSheet.create({
     height: 318,
     borderRadius: 159,
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.20)",
+    borderColor: "rgba(255,255,255,0.26)",
     borderStyle: "dashed"
   },
   artInnerOrbit: {
@@ -1366,7 +1368,7 @@ const styles = StyleSheet.create({
     height: 252,
     borderRadius: 126,
     borderWidth: 1,
-    borderColor: "rgba(241,221,168,0.16)"
+    borderColor: "rgba(131,27,66,0.62)"
   },
   artOrbitDotTop: {
     position: "absolute",
@@ -1375,9 +1377,9 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 5,
-    backgroundColor: luxury.goldBright,
-    shadowColor: luxury.gold,
-    shadowOpacity: 0.9,
+    backgroundColor: luxury.maroon,
+    shadowColor: luxury.maroon,
+    shadowOpacity: 0.8,
     shadowRadius: 11
   },
   artOrbitDotBottom: {
@@ -1387,9 +1389,9 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: luxury.gold,
-    shadowColor: luxury.gold,
-    shadowOpacity: 0.9,
+    backgroundColor: "#FFFFFF",
+    shadowColor: "#FFFFFF",
+    shadowOpacity: 0.55,
     shadowRadius: 8
   },
   artOrbitDotSide: {
@@ -1416,7 +1418,7 @@ const styles = StyleSheet.create({
     width: 210,
     height: 210,
     borderRadius: 105,
-    backgroundColor: "rgba(201,164,95,0.12)"
+    backgroundColor: "rgba(131,27,66,0.12)"
   },
   artCore: {
     width: 184,
