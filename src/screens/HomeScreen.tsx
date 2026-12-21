@@ -11,6 +11,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { AmbientGeometry } from "../components/AmbientGeometry";
 import { BrandMark } from "../components/BrandMark";
 import type { AuthUser, UserProfile } from "../auth/contracts";
 import { fontFamilies, luxury, radii } from "../theme";
@@ -60,9 +61,10 @@ export function HomeScreen({ user, profile, onEditProfile, onSignOut }: Props) {
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <StatusBar style="light" />
       <LinearGradient
-        colors={["#090B0E", "#11151A", "#090B0E"] as const}
+        colors={["#030205", "#09060A", "#030205"] as const}
         style={StyleSheet.absoluteFill}
       />
+      <AmbientGeometry />
       <View pointerEvents="none" style={styles.topRule} />
 
       <View style={styles.page}>
@@ -178,7 +180,7 @@ const styles = StyleSheet.create({
     left: 30,
     right: 30,
     height: 1,
-    backgroundColor: "rgba(214,193,142,0.23)"
+    backgroundColor: "rgba(237,199,99,0.23)"
   },
   page: {
     flex: 1,
@@ -202,10 +204,10 @@ const styles = StyleSheet.create({
     borderRadius: radii.small,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
-    backgroundColor: "rgba(255,255,255,0.025)"
+    backgroundColor: "rgba(117,19,52,0.20)"
   },
   logoutText: {
-    color: "rgba(220,215,204,0.72)",
+    color: "rgba(224,188,101,0.72)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 9
   },
@@ -236,7 +238,7 @@ const styles = StyleSheet.create({
     writingDirection: "rtl"
   },
   subtitle: {
-    color: "rgba(220,215,204,0.59)",
+    color: "rgba(224,188,101,0.59)",
     fontFamily: fontFamilies.arabic,
     fontSize: 11,
     lineHeight: 20,
@@ -246,8 +248,8 @@ const styles = StyleSheet.create({
   profileCard: {
     borderRadius: radii.large,
     borderWidth: 1,
-    borderColor: "rgba(214,193,142,0.20)",
-    backgroundColor: "rgba(20,23,29,0.91)",
+    borderColor: "rgba(237,199,99,0.20)",
+    backgroundColor: "rgba(11,7,12,0.95)",
     padding: 25
   },
   profileCardTop: {
@@ -273,7 +275,7 @@ const styles = StyleSheet.create({
     fontSize: 9
   },
   cardReference: {
-    color: "rgba(214,193,142,0.53)",
+    color: "rgba(237,199,99,0.53)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 8,
     letterSpacing: 1.3
@@ -289,10 +291,10 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: luxury.gold
+    backgroundColor: luxury.maroon
   },
   avatarLetter: {
-    color: "#1D1911",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabicBold,
     fontSize: 27
   },
@@ -314,7 +316,7 @@ const styles = StyleSheet.create({
     fontSize: 10
   },
   bio: {
-    color: "rgba(220,215,204,0.67)",
+    color: "rgba(224,188,101,0.67)",
     fontFamily: fontFamilies.arabic,
     fontSize: 11,
     lineHeight: 21,
@@ -337,7 +339,7 @@ const styles = StyleSheet.create({
     gap: 6
   },
   detailLabel: {
-    color: "rgba(220,215,204,0.42)",
+    color: "rgba(224,188,101,0.42)",
     fontFamily: fontFamilies.arabic,
     fontSize: 9
   },
@@ -357,7 +359,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.medium,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.025)",
+    backgroundColor: "rgba(117,19,52,0.17)",
     paddingHorizontal: 19,
     paddingVertical: 13
   },
@@ -367,7 +369,7 @@ const styles = StyleSheet.create({
     fontSize: 11
   },
   editButtonHint: {
-    color: "rgba(220,215,204,0.49)",
+    color: "rgba(224,188,101,0.49)",
     fontFamily: fontFamilies.arabic,
     fontSize: 9
   },
@@ -382,12 +384,12 @@ const styles = StyleSheet.create({
   note: {
     alignItems: "flex-end",
     borderRightWidth: 1,
-    borderRightColor: "rgba(214,193,142,0.45)",
+    borderRightColor: "rgba(237,199,99,0.45)",
     paddingRight: 16,
     gap: 5
   },
   noteLabel: {
-    color: "rgba(214,193,142,0.66)",
+    color: "rgba(237,199,99,0.66)",
     fontFamily: fontFamilies.latinSemiBold,
     fontSize: 7,
     letterSpacing: 1.6
@@ -398,7 +400,7 @@ const styles = StyleSheet.create({
     fontSize: 13
   },
   noteBody: {
-    color: "rgba(220,215,204,0.47)",
+    color: "rgba(224,188,101,0.47)",
     fontFamily: fontFamilies.arabic,
     fontSize: 9,
     lineHeight: 18,
@@ -412,7 +414,7 @@ const styles = StyleSheet.create({
     gap: 10
   },
   footerText: {
-    color: "rgba(220,215,204,0.27)",
+    color: "rgba(224,188,101,0.27)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 7,
     letterSpacing: 1.2
@@ -421,6 +423,6 @@ const styles = StyleSheet.create({
     width: 3,
     height: 3,
     borderRadius: 2,
-    backgroundColor: "rgba(214,193,142,0.60)"
+    backgroundColor: "rgba(237,199,99,0.60)"
   }
 });
