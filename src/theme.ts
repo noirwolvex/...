@@ -1,45 +1,48 @@
 export const colors = {
-  ink: "#171A22",
-  inkSoft: "#303744",
-  canvas: "#F6F8FB",
-  paper: "#FFFFFF",
-  line: "#E7EBF0",
-  muted: "#758092",
-  red: "#C95560",
-  redDeep: "#AD414D",
-  babyBlue: "#B8D9EC",
-  babyBlueDeep: "#78B6D7",
-  gold: "#B99A62",
-  goldSoft: "#EDE4D2",
-  success: "#367A67",
-  danger: "#B74752",
-  night: "#10141D",
-  nightSoft: "#192231"
+  ink: "#030205",
+  inkSoft: "#130B10",
+  canvas: "#050306",
+  paper: "#100A10",
+  line: "#35202A",
+  muted: "#A88D59",
+  red: "#831B42",
+  redDeep: "#4D0B25",
+  babyBlue: "#FFFFFF",
+  babyBlueDeep: "#D9D9D9",
+  gold: "#C99D3E",
+  goldSoft: "#F0D991",
+  success: "#D7B65F",
+  danger: "#A52D51",
+  night: "#030205",
+  nightSoft: "#0D080D"
 } as const;
 
 /**
- * WOLVEX visual system:
- * restrained graphite, warm ivory and brushed champagne.
- * Keep effects low-contrast so typography and spacing lead the interface.
+ * WOLVEX identity:
+ * deep black, expressive metallic gold, white geometry and restrained maroon motion.
+ * Gold leads the typography; maroon and white are reserved for contrast and movement.
  */
 export const luxury = {
-  background: "#090B0E",
-  backgroundRaised: "#101318",
-  surface: "#15191F",
-  surfaceRaised: "#1B2027",
-  white: "#F4F1E9",
-  whiteSoft: "#DCD7CC",
-  muted: "#A29D92",
-  mutedDim: "#77736B",
-  gold: "#B99A62",
-  goldBright: "#D6C18E",
-  goldPale: "#E9DDBE",
-  goldDeep: "#806541",
-  border: "rgba(214,193,142,0.19)",
-  glass: "rgba(255,255,255,0.035)",
-  glassStrong: "rgba(255,255,255,0.065)",
-  danger: "#E07F79",
-  success: "#8CB79D"
+  background: "#030205",
+  backgroundRaised: "#08060A",
+  surface: "#100A10",
+  surfaceRaised: "#181018",
+  white: "#E8C86E",
+  whiteSoft: "#CDB05F",
+  muted: "#A98F5B",
+  mutedDim: "#76613A",
+  gold: "#C99D3E",
+  goldBright: "#F2D477",
+  goldPale: "#F8E8B4",
+  goldDeep: "#76551F",
+  maroon: "#831B42",
+  maroonDeep: "#430B22",
+  pureWhite: "#FFFFFF",
+  border: "rgba(224,185,84,0.23)",
+  glass: "rgba(255,255,255,0.025)",
+  glassStrong: "rgba(255,255,255,0.05)",
+  danger: "#B33B61",
+  success: "#D7B65F"
 } as const;
 
 export const fontFamilies = {
