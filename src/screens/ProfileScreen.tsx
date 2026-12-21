@@ -361,7 +361,7 @@ export function ProfileScreen({
                 ]}
               >
                 {busy ? (
-                  <ActivityIndicator color="#19150E" />
+                  <ActivityIndicator color="#F2D477" />
                 ) : (
                   <Text style={styles.saveText}>
                     {mode === "setup" ? "حفظ ومتابعة" : "حفظ التغييرات"}
