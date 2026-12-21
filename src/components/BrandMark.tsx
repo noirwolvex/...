@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   },
   subline: {
     fontFamily: fontFamilies.latinBold,
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: "700",
     letterSpacing: 2.3
   }
