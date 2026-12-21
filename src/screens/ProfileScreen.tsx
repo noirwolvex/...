@@ -15,6 +15,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { AmbientGeometry } from "../components/AmbientGeometry";
 import { BrandMark } from "../components/BrandMark";
 import type { SaveProfileInput, UserProfile } from "../auth/contracts";
 import { fontFamilies, luxury, radii } from "../theme";
@@ -128,9 +129,10 @@ export function ProfileScreen({
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <StatusBar style="light" />
       <LinearGradient
-        colors={["#090B0E", "#11151A", "#090B0E"] as const}
+        colors={["#030205", "#09060A", "#030205"] as const}
         style={StyleSheet.absoluteFill}
       />
+      <AmbientGeometry />
       <View pointerEvents="none" style={styles.topRule} />
 
       <KeyboardAvoidingView
@@ -196,7 +198,7 @@ export function ProfileScreen({
                     value={displayName}
                     onChangeText={setDisplayName}
                     placeholder="الاسم الذي يراه الآخرون"
-                    placeholderTextColor="rgba(220,215,204,0.36)"
+                    placeholderTextColor="rgba(224,188,101,0.36)"
                     autoCapitalize="words"
                     maxLength={40}
                     style={styles.input}
@@ -215,7 +217,7 @@ export function ProfileScreen({
                     onChangeText={(value) => setUsername(value.replace(/\s/g, "").toLowerCase())}
                     onBlur={() => setUsernameTouched(true)}
                     placeholder="your_name"
-                    placeholderTextColor="rgba(220,215,204,0.36)"
+                    placeholderTextColor="rgba(224,188,101,0.36)"
                     autoCapitalize="none"
                     autoCorrect={false}
                     maxLength={24}
@@ -240,7 +242,7 @@ export function ProfileScreen({
                     value={bio}
                     onChangeText={setBio}
                     placeholder="اكتب نبذة قصيرة عن اهتماماتك..."
-                    placeholderTextColor="rgba(220,215,204,0.36)"
+                    placeholderTextColor="rgba(224,188,101,0.36)"
                     multiline
                     maxLength={160}
                     style={[styles.input, styles.bioInput]}
@@ -277,7 +279,7 @@ export function ProfileScreen({
                     value={city}
                     onChangeText={setCity}
                     placeholder="مثلاً: المحرق أو المنامة"
-                    placeholderTextColor="rgba(220,215,204,0.36)"
+                    placeholderTextColor="rgba(224,188,101,0.36)"
                     maxLength={64}
                     style={styles.input}
                     textAlign="right"
@@ -390,7 +392,7 @@ const styles = StyleSheet.create({
     left: 30,
     right: 30,
     height: 1,
-    backgroundColor: "rgba(214,193,142,0.24)"
+    backgroundColor: "rgba(237,199,99,0.24)"
   },
   content: {
     width: "100%",
@@ -418,7 +420,7 @@ const styles = StyleSheet.create({
     backgroundColor: luxury.gold
   },
   regionText: {
-    color: "rgba(220,215,204,0.47)",
+    color: "rgba(224,188,101,0.47)",
     fontFamily: fontFamilies.latinSemiBold,
     fontSize: 8,
     letterSpacing: 1.4
@@ -429,7 +431,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     borderRadius: radii.small,
     borderWidth: 1,
-    borderColor: "rgba(214,193,142,0.23)",
+    borderColor: "rgba(237,199,99,0.23)",
     backgroundColor: "rgba(255,255,255,0.025)"
   },
   backText: {
@@ -456,7 +458,7 @@ const styles = StyleSheet.create({
     writingDirection: "rtl"
   },
   subtitle: {
-    color: "rgba(220,215,204,0.63)",
+    color: "rgba(224,188,101,0.63)",
     fontFamily: fontFamilies.arabic,
     fontSize: 12,
     lineHeight: 23,
@@ -468,8 +470,8 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radii.xlarge,
     borderWidth: 1,
-    borderColor: "rgba(214,193,142,0.20)",
-    backgroundColor: "rgba(20,23,29,0.92)",
+    borderColor: "rgba(237,199,99,0.20)",
+    backgroundColor: "rgba(11,7,12,0.95)",
     padding: 28
   },
   cardHeader: {
@@ -481,12 +483,12 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 14,
-    backgroundColor: "#B99A62",
+    backgroundColor: luxury.maroon,
     alignItems: "center",
     justifyContent: "center"
   },
   avatarLetter: {
-    color: "#1D1911",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabicBold,
     fontSize: 22
   },
@@ -501,14 +503,14 @@ const styles = StyleSheet.create({
     fontSize: 13
   },
   cardHeaderSubtitle: {
-    color: "rgba(220,215,204,0.49)",
+    color: "rgba(224,188,101,0.49)",
     fontFamily: fontFamilies.arabic,
     fontSize: 9,
     textAlign: "right",
     writingDirection: "rtl"
   },
   cardStep: {
-    color: "rgba(214,193,142,0.56)",
+    color: "rgba(237,199,99,0.56)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 9,
     letterSpacing: 1
@@ -525,7 +527,7 @@ const styles = StyleSheet.create({
     gap: 8
   },
   label: {
-    color: "rgba(244,241,233,0.84)",
+    color: "rgba(241,211,132,0.84)",
     fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 10,
     textAlign: "right",
@@ -537,12 +539,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between"
   },
   ltrHint: {
-    color: "rgba(214,193,142,0.60)",
+    color: "rgba(237,199,99,0.60)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 9
   },
   counter: {
-    color: "rgba(214,193,142,0.56)",
+    color: "rgba(237,199,99,0.56)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 8
   },
@@ -569,7 +571,7 @@ const styles = StyleSheet.create({
     lineHeight: 21
   },
   helper: {
-    color: "rgba(220,215,204,0.40)",
+    color: "rgba(224,188,101,0.40)",
     fontFamily: fontFamilies.arabic,
     fontSize: 8,
     lineHeight: 15,
@@ -598,14 +600,14 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(5,7,10,0.32)"
   },
   countryOptionActive: {
-    borderColor: "rgba(214,193,142,0.50)",
-    backgroundColor: "rgba(185,154,98,0.11)"
+    borderColor: "rgba(237,199,99,0.50)",
+    backgroundColor: "rgba(117,19,52,0.20)"
   },
   countryFlag: {
     fontSize: 13
   },
   countryText: {
-    color: "rgba(220,215,204,0.68)",
+    color: "rgba(224,188,101,0.68)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 9
   },
@@ -627,11 +629,11 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(5,7,10,0.32)"
   },
   choiceActive: {
-    borderColor: "rgba(214,193,142,0.50)",
+    borderColor: "rgba(237,199,99,0.50)",
     backgroundColor: "rgba(185,154,98,0.11)"
   },
   choiceText: {
-    color: "rgba(220,215,204,0.65)",
+    color: "rgba(224,188,101,0.65)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 10
   },
@@ -656,7 +658,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10
   },
   privacyOptionActive: {
-    borderColor: "rgba(214,193,142,0.50)",
+    borderColor: "rgba(237,199,99,0.50)",
     backgroundColor: "rgba(185,154,98,0.11)"
   },
   privacyTitle: {
@@ -669,7 +671,7 @@ const styles = StyleSheet.create({
     color: luxury.goldPale
   },
   privacyDescription: {
-    color: "rgba(220,215,204,0.48)",
+    color: "rgba(224,188,101,0.48)",
     fontFamily: fontFamilies.arabic,
     fontSize: 8,
     lineHeight: 14,
@@ -680,9 +682,9 @@ const styles = StyleSheet.create({
     flexDirection: "row-reverse",
     alignItems: "center",
     gap: 9,
-    backgroundColor: "rgba(224,127,121,0.075)",
+    backgroundColor: "rgba(117,19,52,0.20)",
     borderWidth: 1,
-    borderColor: "rgba(224,127,121,0.25)",
+    borderColor: "rgba(179,59,97,0.42)",
     borderRadius: radii.small,
     padding: 11,
     marginTop: 18
@@ -695,7 +697,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    color: "#E9A6A1",
+    color: "#E6B2C0",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 9,
     lineHeight: 16,
@@ -707,7 +709,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radii.small,
-    backgroundColor: luxury.goldBright,
+    backgroundColor: luxury.maroon,
     marginTop: 23
   },
   savePressed: {
@@ -717,12 +719,12 @@ const styles = StyleSheet.create({
     opacity: 0.62
   },
   saveText: {
-    color: "#1B1710",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabicBold,
     fontSize: 11
   },
   footer: {
-    color: "rgba(220,215,204,0.28)",
+    color: "rgba(224,188,101,0.28)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 7,
     letterSpacing: 1.4,
