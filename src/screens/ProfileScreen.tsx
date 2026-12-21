@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 9,
     borderRadius: 12,
-    backgroundColor: "#FAFBFC",
+    backgroundColor: "rgba(255,255,255,0.035)",
     borderWidth: 1,
     borderColor: colors.line
   },
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: "#FAFBFC",
+    backgroundColor: "rgba(255,255,255,0.035)",
     alignItems: "center",
     justifyContent: "center"
   },
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: "#FAFBFC",
+    backgroundColor: "rgba(255,255,255,0.035)",
     gap: 10
   },
   privacyActive: { borderColor: colors.babyBlueDeep, backgroundColor: "rgba(131,27,66,0.18)" },
