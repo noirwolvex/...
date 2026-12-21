@@ -16,6 +16,7 @@ import {
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AmbientGeometry } from "../components/AmbientGeometry";
 import { BrandMark } from "../components/BrandMark";
 import type { AuthMode } from "../auth/contracts";
 import { fontFamilies, luxury, radii } from "../theme";
@@ -288,11 +289,12 @@ export function AuthScreen({ onSubmit }: Props) {
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={styles.root}>
         <LinearGradient
-          colors={["#080A0D", "#10141A", "#0A0C10"] as const}
+          colors={["#030205", "#09060A", "#030205"] as const}
           start={{ x: 0.05, y: 0 }}
           end={{ x: 0.96, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
+        <AmbientGeometry />
         <Animated.View
           pointerEvents="none"
           style={[
@@ -523,7 +525,7 @@ export function AuthScreen({ onSubmit }: Props) {
                             ]}
                           >
                             <LinearGradient
-                              colors={["#DDC995", "#B99A62"] as const}
+                              colors={["#8A1D43", "#480B24"] as const}
                               start={{ x: 0, y: 0 }}
                               end={{ x: 1, y: 1 }}
                               style={styles.submitGradient}
@@ -640,7 +642,7 @@ const styles = StyleSheet.create({
     borderRadius: 140,
     top: -210,
     right: "10%",
-    backgroundColor: "rgba(185,154,98,0.70)"
+    backgroundColor: "rgba(113,17,48,0.48)"
   },
   topHairline: {
     position: "absolute",
@@ -648,7 +650,7 @@ const styles = StyleSheet.create({
     left: 32,
     right: 32,
     height: 1,
-    backgroundColor: "rgba(214,193,142,0.24)"
+    backgroundColor: "rgba(237,199,99,0.24)"
   },
   page: {
     width: "100%",
@@ -674,7 +676,7 @@ const styles = StyleSheet.create({
     backgroundColor: luxury.gold
   },
   headerMetaText: {
-    color: "rgba(220,215,204,0.50)",
+    color: "rgba(224,188,101,0.50)",
     fontFamily: fontFamilies.latinSemiBold,
     fontSize: 9,
     letterSpacing: 1.7
@@ -703,8 +705,8 @@ const styles = StyleSheet.create({
   formPanel: {
     borderRadius: radii.xlarge,
     borderWidth: 1,
-    borderColor: "rgba(214,193,142,0.19)",
-    backgroundColor: "rgba(19,22,28,0.88)",
+    borderColor: "rgba(237,199,99,0.19)",
+    backgroundColor: "rgba(9,6,10,0.94)",
     overflow: "hidden"
   },
   panelEdge: {
@@ -745,14 +747,14 @@ const styles = StyleSheet.create({
     writingDirection: "rtl"
   },
   formCounter: {
-    color: "rgba(214,193,142,0.60)",
+    color: "rgba(237,199,99,0.60)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 10,
     letterSpacing: 1.4,
     paddingTop: 6
   },
   formSubtitle: {
-    color: "rgba(220,215,204,0.62)",
+    color: "rgba(224,188,101,0.62)",
     fontFamily: fontFamilies.arabic,
     fontSize: 11,
     lineHeight: 21,
@@ -780,10 +782,10 @@ const styles = StyleSheet.create({
   tabActive: {
     backgroundColor: "rgba(185,154,98,0.15)",
     borderWidth: 1,
-    borderColor: "rgba(214,193,142,0.22)"
+    borderColor: "rgba(237,199,99,0.22)"
   },
   tabText: {
-    color: "rgba(220,215,204,0.54)",
+    color: "rgba(224,188,101,0.54)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 11
   },
@@ -795,7 +797,7 @@ const styles = StyleSheet.create({
     marginBottom: 16
   },
   fieldLabel: {
-    color: "rgba(244,241,233,0.82)",
+    color: "rgba(241,211,132,0.82)",
     fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 11,
     textAlign: "right",
@@ -813,7 +815,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13
   },
   inputShellFocused: {
-    borderColor: "rgba(214,193,142,0.62)",
+    borderColor: "rgba(237,199,99,0.62)",
     backgroundColor: "rgba(185,154,98,0.055)"
   },
   input: {
@@ -850,7 +852,7 @@ const styles = StyleSheet.create({
     marginBottom: 8
   },
   strengthCaption: {
-    color: "rgba(220,215,204,0.53)",
+    color: "rgba(224,188,101,0.53)",
     fontFamily: fontFamilies.arabic,
     fontSize: 9
   },
@@ -885,7 +887,7 @@ const styles = StyleSheet.create({
     height: 17,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: "rgba(214,193,142,0.52)",
+    borderColor: "rgba(237,199,99,0.52)",
     alignItems: "center",
     justifyContent: "center"
   },
@@ -901,7 +903,7 @@ const styles = StyleSheet.create({
   },
   termsText: {
     flex: 1,
-    color: "rgba(220,215,204,0.66)",
+    color: "rgba(224,188,101,0.66)",
     fontFamily: fontFamilies.arabic,
     fontSize: 9,
     textAlign: "right",
@@ -927,7 +929,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    color: "#E9A6A1",
+    color: "#E6B2C0",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 10,
     lineHeight: 17,
@@ -951,12 +953,12 @@ const styles = StyleSheet.create({
     justifyContent: "center"
   },
   submitText: {
-    color: "#1D1911",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabicBold,
     fontSize: 12
   },
   securityNote: {
-    color: "rgba(220,215,204,0.39)",
+    color: "rgba(224,188,101,0.39)",
     fontFamily: fontFamilies.arabic,
     fontSize: 8,
     textAlign: "center",
@@ -970,7 +972,7 @@ const styles = StyleSheet.create({
     gap: 10
   },
   formFooterText: {
-    color: "rgba(220,215,204,0.30)",
+    color: "rgba(224,188,101,0.30)",
     fontFamily: fontFamilies.latinSemiBold,
     fontSize: 7,
     letterSpacing: 1
@@ -979,7 +981,7 @@ const styles = StyleSheet.create({
     width: 3,
     height: 3,
     borderRadius: 2,
-    backgroundColor: "rgba(214,193,142,0.62)"
+    backgroundColor: "rgba(237,199,99,0.62)"
   },
   visualColumn: {
     flex: 1,
@@ -999,7 +1001,7 @@ const styles = StyleSheet.create({
     marginBottom: 23
   },
   visualEyebrowText: {
-    color: "rgba(214,193,142,0.72)",
+    color: "rgba(237,199,99,0.72)",
     fontFamily: fontFamilies.latinSemiBold,
     fontSize: 8,
     letterSpacing: 1.6
@@ -1032,7 +1034,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end"
   },
   visualDescription: {
-    color: "rgba(220,215,204,0.65)",
+    color: "rgba(224,188,101,0.65)",
     fontFamily: fontFamilies.arabic,
     fontSize: 13,
     lineHeight: 27,
@@ -1054,13 +1056,13 @@ const styles = StyleSheet.create({
     gap: 6
   },
   valueIndex: {
-    color: "rgba(214,193,142,0.68)",
+    color: "rgba(237,199,99,0.68)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 9,
     letterSpacing: 1.1
   },
   valueLabel: {
-    color: "rgba(244,241,233,0.78)",
+    color: "rgba(241,211,132,0.78)",
     fontFamily: fontFamilies.arabicSemiBold,
     fontSize: 11
   },
@@ -1080,7 +1082,7 @@ const styles = StyleSheet.create({
     marginTop: 32
   },
   visualBottomText: {
-    color: "rgba(220,215,204,0.40)",
+    color: "rgba(224,188,101,0.40)",
     fontFamily: fontFamilies.arabicMedium,
     fontSize: 10
   },
@@ -1090,7 +1092,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.09)"
   },
   visualBottomIndex: {
-    color: "rgba(214,193,142,0.52)",
+    color: "rgba(237,199,99,0.52)",
     fontFamily: fontFamilies.latinMedium,
     fontSize: 8,
     letterSpacing: 1
