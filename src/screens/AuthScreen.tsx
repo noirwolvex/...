@@ -547,7 +547,6 @@ export function AuthScreen({ onSubmit }: Props) {
                       </Animated.View>
                     </View>
                   </BlurView>
-                </Animated.View>
 
                 <View style={styles.formFooter}>
                   <Text style={styles.formFooterText}>© WOLVEX SOCIAL</Text>
