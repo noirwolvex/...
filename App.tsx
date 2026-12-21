@@ -42,7 +42,7 @@ import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
 import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
 import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
 import { Manrope_800ExtraBold } from "@expo-google-fonts/manrope/800ExtraBold";
-import { colors } from "./src/theme";
+import { fontFamilies, luxury } from "./src/theme";
 
 type SessionStatus = "checking" | "signed-out" | "signed-in" | "unavailable";
 function errorMessage(error: unknown): string {
@@ -60,7 +60,7 @@ function SessionUnavailable({
 }) {
   return (
     <SafeAreaView style={styles.retryRoot} edges={["top", "bottom"]}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <View style={styles.retryCard}>
         <View style={styles.retryIcon}>
           <Text style={styles.retryIconText}>!</Text>
@@ -296,7 +296,7 @@ export default function App() {
 const styles = StyleSheet.create({
   retryRoot: {
     flex: 1,
-    backgroundColor: colors.canvas,
+    backgroundColor: luxury.background,
     alignItems: "center",
     justifyContent: "center",
     padding: 24
@@ -304,44 +304,46 @@ const styles = StyleSheet.create({
   retryCard: {
     width: "100%",
     maxWidth: 420,
-    backgroundColor: "#FFFFFF",
-    padding: 24,
+    backgroundColor: "rgba(18,21,28,0.94)",
+    padding: 26,
     borderRadius: 24,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: colors.line
+    borderColor: "rgba(242,221,169,0.22)"
   },
   retryIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "#FFF1F1",
+    backgroundColor: "rgba(240,138,134,0.10)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 18
   },
   retryIconText: {
-    color: colors.danger,
+    color: luxury.danger,
     fontWeight: "900",
     fontSize: 22
   },
   retryTitle: {
-    color: colors.ink,
-    fontWeight: "800",
+    color: luxury.white,
+    fontFamily: fontFamilies.arabicBold,
     fontSize: 19,
     textAlign: "center",
     writingDirection: "rtl",
     marginBottom: 10
   },
   retryBody: {
-    color: colors.muted,
+    color: "rgba(231,226,215,0.70)",
+    fontFamily: fontFamilies.arabic,
     fontSize: 12,
     lineHeight: 20,
     textAlign: "center",
     writingDirection: "rtl"
   },
   retryHint: {
-    color: colors.success,
+    color: luxury.success,
+    fontFamily: fontFamilies.arabicMedium,
     fontSize: 11,
     lineHeight: 19,
     textAlign: "center",
@@ -349,7 +351,7 @@ const styles = StyleSheet.create({
     marginTop: 12
   },
   retryButton: {
-    backgroundColor: colors.ink,
+    backgroundColor: luxury.gold,
     borderRadius: 13,
     paddingVertical: 14,
     paddingHorizontal: 26,
@@ -361,8 +363,8 @@ const styles = StyleSheet.create({
     opacity: 0.82
   },
   retryButtonText: {
-    color: "#FFFFFF",
-    fontWeight: "800",
+    color: "#21190D",
+    fontFamily: fontFamilies.arabicBold,
     fontSize: 12,
     writingDirection: "rtl"
   }
