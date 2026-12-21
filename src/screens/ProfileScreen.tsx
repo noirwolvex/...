@@ -12,9 +12,11 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
+import { AmbientGeometry } from "../components/AmbientGeometry";
 import { BrandMark } from "../components/BrandMark";
 import type { SaveProfileInput, UserProfile } from "../auth/contracts";
-import { colors, radii } from "../theme";
+import { colors, fontFamilies, luxury, radii } from "../theme";
 
 type Props = {
   initialDisplayName: string;
@@ -103,11 +105,12 @@ export function ProfileScreen({
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
       <LinearGradient
-        colors={["#F8FAFC", "#F2F7FA", "#FBFAF7"] as const}
+        colors={["#030205", "#08060A", "#030205"] as const}
         style={StyleSheet.absoluteFill}
       />
-      <View style={styles.blueGlow} />
+      <AmbientGeometry />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -165,7 +168,7 @@ export function ProfileScreen({
                 value={displayName}
                 onChangeText={setDisplayName}
                 placeholder="الاسم الذي يراه الآخرون"
-                placeholderTextColor="#A3ACB8"
+                placeholderTextColor="rgba(224,188,101,0.58)"
                 autoCapitalize="words"
                 maxLength={40}
                 style={styles.input}
@@ -336,11 +339,11 @@ export function ProfileScreen({
               ]}
             >
               <LinearGradient
-                colors={[colors.red, colors.redDeep] as const}
+                colors={[luxury.maroon, luxury.maroonDeep] as const}
                 style={styles.saveGradient}
               >
                 {busy ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color="#F2D477" />
                 ) : (
                   <Text style={styles.saveText}>
                     {mode === "setup" ? "حفظ الملف والدخول إلى المنصة" : "حفظ التغييرات"}
@@ -363,7 +366,7 @@ export function ProfileScreen({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas },
   flex: { flex: 1 },
-  content: { flexGrow: 1, padding: 22, paddingTop: 18, paddingBottom: 30 },
+  content: { flexGrow: 1, width: "100%", maxWidth: 980, alignSelf: "center", paddingHorizontal: 28, paddingTop: 24, paddingBottom: 38 },
   blueGlow: {
     position: "absolute",
     top: 110,
@@ -377,22 +380,22 @@ const styles = StyleSheet.create({
     flexDirection: "row-reverse",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 30
+    marginBottom: 36
   },
-  region: { color: colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
-  back: { color: colors.redDeep, fontSize: 12, fontWeight: "800", padding: 8 },
+  region: { color: colors.muted, fontFamily: fontFamilies.latinBold, fontSize: 10, fontWeight: "800", letterSpacing: 1.5 },
+  back: { color: colors.ink, fontFamily: fontFamilies.arabicSemiBold, fontSize: 12, fontWeight: "800", padding: 8 },
   heading: { alignItems: "flex-end", marginBottom: 20 },
   headingAccent: { width: 36, height: 3, borderRadius: 3, backgroundColor: colors.gold, marginBottom: 13 },
-  kicker: { color: colors.redDeep, fontSize: 11, fontWeight: "800", marginBottom: 7, writingDirection: "rtl" },
-  title: { color: colors.ink, fontSize: 25, fontWeight: "800", textAlign: "right", writingDirection: "rtl", marginBottom: 8 },
-  subtitle: { color: colors.muted, fontSize: 12, lineHeight: 21, textAlign: "right", writingDirection: "rtl" },
+  kicker: { color: colors.gold, fontFamily: fontFamilies.arabicSemiBold, fontSize: 12, fontWeight: "800", marginBottom: 7, writingDirection: "rtl" },
+  title: { color: colors.ink, fontFamily: fontFamilies.arabicBold, fontSize: 31, lineHeight: 46, fontWeight: "800", textAlign: "right", writingDirection: "rtl", marginBottom: 8 },
+  subtitle: { color: colors.muted, fontFamily: fontFamilies.arabic, fontSize: 14, lineHeight: 26, textAlign: "right", writingDirection: "rtl" },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: radii.large,
-    padding: 18,
+    backgroundColor: "rgba(13,8,15,0.94)",
+    borderRadius: radii.xlarge,
+    padding: 24,
     borderWidth: 1,
-    borderColor: "rgba(23,26,34,0.055)",
-    shadowColor: "#253347",
+    borderColor: "rgba(242,212,119,0.22)",
+    shadowColor: "#000000",
     shadowOpacity: 0.06,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -404,9 +407,9 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: "rgba(184,217,236,0.35)",
+    backgroundColor: "rgba(131,27,66,0.42)",
     borderWidth: 2,
-    borderColor: "rgba(200,169,107,0.7)",
+    borderColor: "rgba(242,212,119,0.72)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 10
@@ -431,23 +434,24 @@ const styles = StyleSheet.create({
   separator: { height: 1, backgroundColor: colors.line },
   field: { gap: 8 },
   labelRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
-  label: { color: colors.inkSoft, fontSize: 11, fontWeight: "800", textAlign: "right", writingDirection: "rtl" },
-  ltrHint: { color: colors.babyBlueDeep, fontSize: 10, fontWeight: "800" },
-  counter: { color: colors.muted, fontSize: 10 },
+  label: { color: colors.inkSoft, fontFamily: fontFamilies.arabicSemiBold, fontSize: 13, fontWeight: "800", textAlign: "right", writingDirection: "rtl" },
+  ltrHint: { color: colors.goldBright, fontFamily: fontFamilies.latinSemiBold, fontSize: 11, fontWeight: "800" },
+  counter: { color: colors.muted, fontFamily: fontFamilies.latinMedium, fontSize: 11 },
   input: {
-    minHeight: 49,
-    backgroundColor: "#FAFBFC",
+    minHeight: 54,
+    backgroundColor: "rgba(255,255,255,0.035)",
     borderColor: colors.line,
     borderWidth: 1,
     borderRadius: 13,
     paddingHorizontal: 13,
     color: colors.ink,
-    fontSize: 12,
+    fontSize: 14,
+    fontFamily: fontFamilies.arabic,
     textAlign: "right"
   },
   ltrInput: { textAlign: "left", letterSpacing: 0.5 },
-  bioInput: { minHeight: 82, paddingTop: 13, textAlignVertical: "top" },
-  helper: { color: colors.muted, fontSize: 9, textAlign: "right" },
+  bioInput: { minHeight: 104, paddingTop: 14, textAlignVertical: "top" },
+  helper: { color: colors.muted, fontFamily: fontFamilies.arabic, fontSize: 11, textAlign: "right" },
   helperError: { color: colors.danger },
   countryGrid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 7 },
   countryChip: {
@@ -464,9 +468,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line
   },
-  countryChipActive: { backgroundColor: "rgba(184,217,236,0.28)", borderColor: colors.babyBlueDeep },
+  countryChipActive: { backgroundColor: "rgba(131,27,66,0.22)", borderColor: colors.gold },
   countryFlag: { fontSize: 14 },
-  countryText: { color: colors.inkSoft, fontSize: 10, fontWeight: "700" },
+  countryText: { color: colors.inkSoft, fontFamily: fontFamilies.arabicMedium, fontSize: 12, fontWeight: "700" },
   countryTextActive: { color: colors.ink, fontWeight: "900" },
   segmentRow: { flexDirection: "row", gap: 8 },
   segment: {
@@ -480,7 +484,7 @@ const styles = StyleSheet.create({
     justifyContent: "center"
   },
   segmentActive: { backgroundColor: "rgba(200,169,107,0.15)", borderColor: colors.gold },
-  segmentText: { color: colors.muted, fontSize: 11, fontWeight: "700" },
+  segmentText: { color: colors.muted, fontFamily: fontFamilies.arabicMedium, fontSize: 12, fontWeight: "700" },
   segmentTextActive: { color: colors.ink, fontWeight: "900" },
   privacyOptions: { gap: 8 },
   privacyOption: {
@@ -494,22 +498,22 @@ const styles = StyleSheet.create({
     backgroundColor: "#FAFBFC",
     gap: 10
   },
-  privacyActive: { borderColor: colors.babyBlueDeep, backgroundColor: "rgba(184,217,236,0.20)" },
+  privacyActive: { borderColor: colors.babyBlueDeep, backgroundColor: "rgba(131,27,66,0.18)" },
   privacyIcon: { color: colors.redDeep, fontSize: 22, width: 26, textAlign: "center" },
   privacyCopy: { flex: 1, gap: 4 },
-  privacyTitle: { color: colors.inkSoft, textAlign: "right", fontSize: 11, fontWeight: "800" },
+  privacyTitle: { color: colors.inkSoft, fontFamily: fontFamilies.arabicSemiBold, textAlign: "right", fontSize: 13, fontWeight: "800" },
   privacyTitleActive: { color: colors.ink },
-  privacyHint: { color: colors.muted, textAlign: "right", fontSize: 9 },
-  radio: { width: 17, height: 17, borderRadius: 9, borderWidth: 1.4, borderColor: "#B9C3CE" },
+  privacyHint: { color: colors.muted, fontFamily: fontFamilies.arabic, textAlign: "right", fontSize: 11, lineHeight: 18 },
+  radio: { width: 17, height: 17, borderRadius: 9, borderWidth: 1.4, borderColor: "rgba(255,255,255,0.56)" },
   radioActive: { borderWidth: 5, borderColor: colors.babyBlueDeep },
-  errorBox: { backgroundColor: "#FFF1F1", borderWidth: 1, borderColor: "#F2D5D7", borderRadius: 12, padding: 11 },
-  errorText: { color: colors.danger, fontSize: 11, lineHeight: 18, textAlign: "right", writingDirection: "rtl" },
+  errorBox: { backgroundColor: "rgba(131,27,66,0.20)", borderWidth: 1, borderColor: "rgba(179,59,97,0.55)", borderRadius: 12, padding: 11 },
+  errorText: { color: luxury.goldBright, fontFamily: fontFamilies.arabicMedium, fontSize: 12, lineHeight: 21, textAlign: "right", writingDirection: "rtl" },
   saveButton: { borderRadius: 14, overflow: "hidden", marginTop: 2 },
   savePressed: { opacity: 0.88 },
   saveDisabled: { opacity: 0.7 },
-  saveGradient: { minHeight: 51, alignItems: "center", justifyContent: "center" },
-  saveText: { color: "#FFFFFF", fontWeight: "800", fontSize: 12, writingDirection: "rtl" },
+  saveGradient: { minHeight: 58, alignItems: "center", justifyContent: "center" },
+  saveText: { color: luxury.goldBright, fontFamily: fontFamilies.arabicBold, fontWeight: "800", fontSize: 13, writingDirection: "rtl" },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 19 },
   footerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold },
-  footerText: { color: "#9AA4B1", fontSize: 10, fontWeight: "600", writingDirection: "rtl" }
+  footerText: { color: colors.inkSoft, fontFamily: fontFamilies.arabicMedium, fontSize: 11, fontWeight: "600", writingDirection: "rtl" }
 });
