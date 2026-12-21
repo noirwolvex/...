@@ -9,8 +9,8 @@ type Props = {
 };
 
 export function BrandMark({ light = false, compact = false }: Props) {
-  const titleColor = light ? luxury.white : luxury.background;
-  const subColor = light ? "rgba(250,249,246,0.55)" : "#77746D";
+  const titleColor = light ? luxury.goldBright : luxury.background;
+  const subColor = light ? "rgba(224,188,101,0.78)" : "#76551F";
 
   return (
     <View style={styles.row}>
