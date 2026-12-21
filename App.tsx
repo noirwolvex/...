@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AmbientGeometry } from "./src/components/AmbientGeometry";
 import { AuthScreen, type AuthFormValues } from "./src/screens/AuthScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { IntroScreen } from "./src/screens/IntroScreen";
@@ -61,6 +62,7 @@ function SessionUnavailable({
   return (
     <SafeAreaView style={styles.retryRoot} edges={["top", "bottom"]}>
       <StatusBar style="light" />
+      <AmbientGeometry />
       <View style={styles.retryCard}>
         <View style={styles.retryIcon}>
           <Text style={styles.retryIconText}>!</Text>
@@ -259,7 +261,7 @@ export default function App() {
 
   return (
     <>
-      <StatusBar style={showingIntro || sessionStatus === "signed-out" ? "light" : "dark"} />
+      <StatusBar style="light" />
       {showingIntro ? (
         <IntroScreen
           onComplete={() => setIntroFinished(true)}
@@ -304,7 +306,7 @@ const styles = StyleSheet.create({
   retryCard: {
     width: "100%",
     maxWidth: 420,
-    backgroundColor: "rgba(18,21,28,0.94)",
+    backgroundColor: "rgba(10,6,11,0.96)",
     padding: 26,
     borderRadius: 24,
     alignItems: "center",
@@ -315,13 +317,13 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "rgba(240,138,134,0.10)",
+    backgroundColor: "rgba(117,19,52,0.24)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 18
   },
   retryIconText: {
-    color: luxury.danger,
+    color: luxury.goldBright,
     fontWeight: "900",
     fontSize: 22
   },
@@ -334,7 +336,7 @@ const styles = StyleSheet.create({
     marginBottom: 10
   },
   retryBody: {
-    color: "rgba(231,226,215,0.70)",
+    color: "rgba(224,188,101,0.76)",
     fontFamily: fontFamilies.arabic,
     fontSize: 12,
     lineHeight: 20,
@@ -351,7 +353,7 @@ const styles = StyleSheet.create({
     marginTop: 12
   },
   retryButton: {
-    backgroundColor: luxury.gold,
+    backgroundColor: luxury.maroon,
     borderRadius: 13,
     paddingVertical: 14,
     paddingHorizontal: 26,
@@ -363,7 +365,7 @@ const styles = StyleSheet.create({
     opacity: 0.82
   },
   retryButtonText: {
-    color: "#21190D",
+    color: luxury.goldBright,
     fontFamily: fontFamilies.arabicBold,
     fontSize: 12,
     writingDirection: "rtl"
