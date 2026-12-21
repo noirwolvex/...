@@ -10,11 +10,13 @@ import {
   TextInput,
   View
 } from "react-native";
+import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import { BrandMark } from "../components/BrandMark";
 import type { SaveProfileInput, UserProfile } from "../auth/contracts";
-import { colors, radii } from "../theme";
+import { fontFamilies, luxury } from "../theme";
 
 type Props = {
   initialDisplayName: string;
@@ -59,6 +61,7 @@ export function ProfileScreen({
   const usernameValid = /^[a-z0-9_]{3,24}$/.test(normalizedUsername);
 
   const submit = async () => {
+    if (busy) return;
     setError("");
 
     if (displayName.trim().length < 2) {
@@ -103,11 +106,14 @@ export function ProfileScreen({
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
       <LinearGradient
-        colors={["#F8FAFC", "#F2F7FA", "#FBFAF7"] as const}
+        colors={["#050609", "#0D1017", "#08090D"] as const}
         style={StyleSheet.absoluteFill}
       />
-      <View style={styles.blueGlow} />
+      <View pointerEvents="none" style={styles.goldGlow} />
+      <View pointerEvents="none" style={styles.blueBlackShade} />
+
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -118,241 +124,277 @@ export function ProfileScreen({
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
-            <BrandMark />
+            <BrandMark light />
             {onCancel ? (
-              <Pressable onPress={onCancel} accessibilityRole="button">
+              <Pressable
+                onPress={onCancel}
+                accessibilityRole="button"
+                style={styles.backButton}
+              >
                 <Text style={styles.back}>رجوع</Text>
+                <Text style={styles.backArrow}>↗</Text>
               </Pressable>
             ) : (
-              <Text style={styles.region}>BAHRAIN  •  GCC</Text>
+              <View style={styles.regionPill}>
+                <View style={styles.regionDot} />
+                <Text style={styles.region}>BAHRAIN  /  GCC</Text>
+              </View>
             )}
           </View>
 
           <View style={styles.heading}>
-            <View style={styles.headingAccent} />
             <Text style={styles.kicker}>
-              {mode === "setup" ? "مرحباً بك في مجتمعك" : "إعدادات حسابك"}
+              {mode === "setup" ? "خطوتك الأولى" : "إدارة الحساب"}
             </Text>
             <Text style={styles.title}>
-              {mode === "setup" ? "لنجهّز ملفك الشخصي." : "عدّل ملفك الشخصي."}
+              {mode === "setup" ? "اصنع هويتك." : "ملفك، بطريقتك."}
             </Text>
             <Text style={styles.subtitle}>
               {mode === "setup"
-                ? "اختر اسماً يعبّر عنك، وحدد موقعك وطريقة ظهور حسابك للآخرين."
-                : "حدّث معلوماتك وتفضيلات الخصوصية واللغة في أي وقت."}
+                ? "عرّف المجتمع بك، وحدد كيف تريد أن تظهر للآخرين."
+                : "حدّث معلوماتك وتفضيلات اللغة والخصوصية متى احتجت."}
             </Text>
           </View>
 
-          <View style={styles.card}>
-            <View style={styles.avatarArea}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarLetter}>
-                  {(displayName.trim()[0] ?? "؟").toUpperCase()}
+          <BlurView tint="dark" intensity={42} style={styles.card}>
+            <LinearGradient
+              colors={["rgba(255,255,255,0.085)", "rgba(255,255,255,0.025)"] as const}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <View pointerEvents="none" style={styles.cardTopLine} />
+            <View style={styles.cardContent}>
+              <View style={styles.profileIntro}>
+                <View style={styles.avatar}>
+                  <LinearGradient
+                    colors={[luxury.goldPale, luxury.gold, luxury.goldDeep] as const}
+                    style={styles.avatarGradient}
+                  >
+                    <Text style={styles.avatarLetter}>
+                      {(displayName.trim()[0] ?? "W").toUpperCase()}
+                    </Text>
+                  </LinearGradient>
+                  <View style={styles.avatarBadge}>
+                    <Text style={styles.avatarBadgeText}>✦</Text>
+                  </View>
+                </View>
+                <View style={styles.profileIntroCopy}>
+                  <Text style={styles.profileIntroTitle}>هويتك في WOLVEX</Text>
+                  <Text style={styles.profileIntroHint}>
+                    الاسم واسم المستخدم هما أول ما يتعرّف به المجتمع عليك.
+                  </Text>
+                </View>
+                <Text style={styles.stepMark}>01</Text>
+              </View>
+
+              <View style={styles.separator} />
+
+              <View style={styles.field}>
+                <Text style={styles.label}>الاسم الظاهر</Text>
+                <TextInput
+                  value={displayName}
+                  onChangeText={setDisplayName}
+                  placeholder="الاسم الذي يراه الآخرون"
+                  placeholderTextColor="rgba(239,235,224,0.36)"
+                  autoCapitalize="words"
+                  maxLength={40}
+                  style={styles.input}
+                  textAlign="right"
+                  returnKeyType="next"
+                />
+              </View>
+
+              <View style={styles.field}>
+                <View style={styles.labelRow}>
+                  <Text style={styles.label}>اسم المستخدم</Text>
+                  <Text style={styles.ltrHint}>@username</Text>
+                </View>
+                <TextInput
+                  value={username}
+                  onChangeText={(value) => setUsername(value.replace(/\s/g, "").toLowerCase())}
+                  onBlur={() => setUsernameTouched(true)}
+                  placeholder="your_name"
+                  placeholderTextColor="rgba(239,235,224,0.36)"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  maxLength={24}
+                  style={[styles.input, styles.ltrInput]}
+                  textAlign="left"
+                  returnKeyType="next"
+                />
+                <Text style={[
+                  styles.helper,
+                  usernameTouched && username.length > 0 && !usernameValid && styles.helperError
+                ]}>
+                  من 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط.
                 </Text>
-                <View style={styles.avatarBadge}>
-                  <Text style={styles.avatarBadgeText}>✦</Text>
+              </View>
+
+              <View style={styles.field}>
+                <View style={styles.labelRow}>
+                  <Text style={styles.label}>نبذة عنك</Text>
+                  <Text style={styles.counter}>{bio.length}/160</Text>
+                </View>
+                <TextInput
+                  value={bio}
+                  onChangeText={setBio}
+                  placeholder="شارك المجتمع شيئاً بسيطاً عنك..."
+                  placeholderTextColor="rgba(239,235,224,0.36)"
+                  multiline
+                  maxLength={160}
+                  style={[styles.input, styles.bioInput]}
+                  textAlign="right"
+                />
+              </View>
+
+              <View style={styles.field}>
+                <Text style={styles.label}>الدولة</Text>
+                <View style={styles.countryGrid}>
+                  {countries.map((country) => (
+                    <Pressable
+                      key={country.code}
+                      onPress={() => setCountryCode(country.code)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: countryCode === country.code }}
+                      style={[
+                        styles.countryChip,
+                        countryCode === country.code && styles.countryChipActive
+                      ]}
+                    >
+                      <Text style={styles.countryFlag}>{country.flag}</Text>
+                      <Text style={[
+                        styles.countryText,
+                        countryCode === country.code && styles.countryTextActive
+                      ]}>
+                        {country.label}
+                      </Text>
+                    </Pressable>
+                  ))}
                 </View>
               </View>
-              <Text style={styles.avatarTitle}>ملفك يبدأ بهويتك</Text>
-              <Text style={styles.avatarHint}>إضافة الصورة الشخصية ستكون متاحة في خطوة إدارة الوسائط.</Text>
-            </View>
 
-            <View style={styles.separator} />
-
-            <View style={styles.field}>
-              <Text style={styles.label}>الاسم الظاهر</Text>
-              <TextInput
-                value={displayName}
-                onChangeText={setDisplayName}
-                placeholder="الاسم الذي يراه الآخرون"
-                placeholderTextColor="#A3ACB8"
-                autoCapitalize="words"
-                maxLength={40}
-                style={styles.input}
-                textAlign="right"
-                returnKeyType="next"
-              />
-            </View>
-
-            <View style={styles.field}>
-              <View style={styles.labelRow}>
-                <Text style={styles.label}>اسم المستخدم</Text>
-                <Text style={styles.ltrHint}>@username</Text>
+              <View style={styles.field}>
+                <Text style={styles.label}>المدينة</Text>
+                <TextInput
+                  value={city}
+                  onChangeText={setCity}
+                  placeholder="مثلاً: المحرق، المنامة، الرياض..."
+                  placeholderTextColor="rgba(239,235,224,0.36)"
+                  maxLength={64}
+                  style={styles.input}
+                  textAlign="right"
+                  returnKeyType="done"
+                />
               </View>
-              <TextInput
-                value={username}
-                onChangeText={(value) => setUsername(value.replace(/\s/g, "").toLowerCase())}
-                onBlur={() => setUsernameTouched(true)}
-                placeholder="your_name"
-                placeholderTextColor="#A3ACB8"
-                autoCapitalize="none"
-                autoCorrect={false}
-                maxLength={24}
-                style={[styles.input, styles.ltrInput]}
-                textAlign="left"
-                returnKeyType="next"
-              />
-              <Text style={[
-                styles.helper,
-                usernameTouched && username.length > 0 && !usernameValid && styles.helperError
-              ]}>
-                من 3 إلى 24 حرفاً: a-z و0-9 والشرطة السفلية فقط.
-              </Text>
-            </View>
 
-            <View style={styles.field}>
-              <View style={styles.labelRow}>
-                <Text style={styles.label}>نبذة عنك</Text>
-                <Text style={styles.counter}>{bio.length}/160</Text>
-              </View>
-              <TextInput
-                value={bio}
-                onChangeText={setBio}
-                placeholder="شارك المجتمع شيئاً بسيطاً عنك..."
-                placeholderTextColor="#A3ACB8"
-                multiline
-                maxLength={160}
-                style={[styles.input, styles.bioInput]}
-                textAlign="right"
-              />
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>الدولة</Text>
-              <View style={styles.countryGrid}>
-                {countries.map((country) => (
+              <View style={styles.field}>
+                <Text style={styles.label}>لغة المنصة المفضلة</Text>
+                <View style={styles.segmentRow}>
                   <Pressable
-                    key={country.code}
-                    onPress={() => setCountryCode(country.code)}
+                    onPress={() => setLanguage("ar")}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: countryCode === country.code }}
-                    style={[
-                      styles.countryChip,
-                      countryCode === country.code && styles.countryChipActive
-                    ]}
+                    accessibilityState={{ selected: language === "ar" }}
+                    style={[styles.segment, language === "ar" && styles.segmentActive]}
                   >
-                    <Text style={styles.countryFlag}>{country.flag}</Text>
-                    <Text style={[
-                      styles.countryText,
-                      countryCode === country.code && styles.countryTextActive
-                    ]}>
-                      {country.label}
+                    <Text style={[styles.segmentText, language === "ar" && styles.segmentTextActive]}>
+                      العربية
                     </Text>
                   </Pressable>
-                ))}
-              </View>
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>المدينة</Text>
-              <TextInput
-                value={city}
-                onChangeText={setCity}
-                placeholder="مثلاً: المحرق، المنامة، الرياض..."
-                placeholderTextColor="#A3ACB8"
-                maxLength={64}
-                style={styles.input}
-                textAlign="right"
-                returnKeyType="done"
-              />
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>لغة المنصة المفضلة</Text>
-              <View style={styles.segmentRow}>
-                <Pressable
-                  onPress={() => setLanguage("ar")}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: language === "ar" }}
-                  style={[styles.segment, language === "ar" && styles.segmentActive]}
-                >
-                  <Text style={[styles.segmentText, language === "ar" && styles.segmentTextActive]}>
-                    العربية
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => setLanguage("en")}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: language === "en" }}
-                  style={[styles.segment, language === "en" && styles.segmentActive]}
-                >
-                  <Text style={[styles.segmentText, language === "en" && styles.segmentTextActive]}>
-                    English
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>خصوصية الحساب</Text>
-              <View style={styles.privacyOptions}>
-                <Pressable
-                  onPress={() => setVisibility("public")}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: visibility === "public" }}
-                  style={[styles.privacyOption, visibility === "public" && styles.privacyActive]}
-                >
-                  <Text style={styles.privacyIcon}>◎</Text>
-                  <View style={styles.privacyCopy}>
-                    <Text style={[styles.privacyTitle, visibility === "public" && styles.privacyTitleActive]}>
-                      حساب عام
+                  <Pressable
+                    onPress={() => setLanguage("en")}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: language === "en" }}
+                    style={[styles.segment, language === "en" && styles.segmentActive]}
+                  >
+                    <Text style={[styles.segmentText, language === "en" && styles.segmentTextActive]}>
+                      English
                     </Text>
-                    <Text style={styles.privacyHint}>يمكن للجميع رؤية ملفك ومحتواك العام.</Text>
-                  </View>
-                  <View style={[styles.radio, visibility === "public" && styles.radioActive]} />
-                </Pressable>
-                <Pressable
-                  onPress={() => setVisibility("private")}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: visibility === "private" }}
-                  style={[styles.privacyOption, visibility === "private" && styles.privacyActive]}
-                >
-                  <Text style={styles.privacyIcon}>◇</Text>
-                  <View style={styles.privacyCopy}>
-                    <Text style={[styles.privacyTitle, visibility === "private" && styles.privacyTitleActive]}>
-                      حساب خاص
-                    </Text>
-                    <Text style={styles.privacyHint}>تحتاج طلبات المتابعة إلى موافقتك.</Text>
-                  </View>
-                  <View style={[styles.radio, visibility === "private" && styles.radioActive]} />
-                </Pressable>
+                  </Pressable>
+                </View>
               </View>
-            </View>
 
-            {error ? (
-              <View style={styles.errorBox} accessibilityRole="alert">
-                <Text style={styles.errorText}>{error}</Text>
+              <View style={styles.field}>
+                <Text style={styles.label}>خصوصية الحساب</Text>
+                <View style={styles.privacyOptions}>
+                  <Pressable
+                    onPress={() => setVisibility("public")}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: visibility === "public" }}
+                    style={[styles.privacyOption, visibility === "public" && styles.privacyActive]}
+                  >
+                    <Text style={styles.privacyIcon}>◎</Text>
+                    <View style={styles.privacyCopy}>
+                      <Text style={[styles.privacyTitle, visibility === "public" && styles.privacyTitleActive]}>
+                        حساب عام
+                      </Text>
+                      <Text style={styles.privacyHint}>يمكن للجميع رؤية ملفك ومحتواك العام.</Text>
+                    </View>
+                    <View style={[styles.radio, visibility === "public" && styles.radioActive]} />
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => setVisibility("private")}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: visibility === "private" }}
+                    style={[styles.privacyOption, visibility === "private" && styles.privacyActive]}
+                  >
+                    <Text style={styles.privacyIcon}>◇</Text>
+                    <View style={styles.privacyCopy}>
+                      <Text style={[styles.privacyTitle, visibility === "private" && styles.privacyTitleActive]}>
+                        حساب خاص
+                      </Text>
+                      <Text style={styles.privacyHint}>تكون معلوماتك ومشاركاتك محدودة الظهور.</Text>
+                    </View>
+                    <View style={[styles.radio, visibility === "private" && styles.radioActive]} />
+                  </Pressable>
+                </View>
               </View>
-            ) : null}
 
-            <Pressable
-              onPress={submit}
-              disabled={busy}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.saveButton,
-                pressed && !busy && styles.savePressed,
-                busy && styles.saveDisabled
-              ]}
-            >
-              <LinearGradient
-                colors={[colors.red, colors.redDeep] as const}
-                style={styles.saveGradient}
+              {error.length > 0 && (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorMark}>!</Text>
+                  <Text style={styles.errorText}>{error}</Text>
+                </View>
+              )}
+
+              <Pressable
+                onPress={submit}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: busy, busy }}
+                style={({ pressed }) => [
+                  styles.saveButton,
+                  pressed && !busy && styles.savePressed,
+                  busy && styles.saveDisabled
+                ]}
               >
-                {busy ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.saveText}>
-                    {mode === "setup" ? "حفظ الملف والدخول إلى المنصة" : "حفظ التغييرات"}
-                  </Text>
-                )}
-              </LinearGradient>
-            </Pressable>
-          </View>
+                <LinearGradient
+                  colors={[luxury.goldPale, luxury.goldBright, luxury.gold, luxury.goldDeep] as const}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.saveGradient}
+                >
+                  {busy ? (
+                    <ActivityIndicator color={luxury.background} />
+                  ) : (
+                    <>
+                      <Text style={styles.saveText}>
+                        {mode === "setup" ? "حفظ الهوية والمتابعة" : "حفظ التغييرات"}
+                      </Text>
+                      <Text style={styles.saveArrow}>↗</Text>
+                    </>
+                  )}
+                </LinearGradient>
+              </Pressable>
+
+              <Text style={styles.cardFootnote}>يمكنك تحديث هذه المعلومات من إعدادات حسابك لاحقاً.</Text>
+            </View>
+          </BlurView>
 
           <View style={styles.footer}>
             <View style={styles.footerDot} />
-            <Text style={styles.footerText}>مساحتك، هويتك، واختياراتك.</Text>
+            <Text style={styles.footerText}>WOLVEX SOCIAL  ·  BUILT FOR THE GCC</Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -361,155 +403,469 @@ export function ProfileScreen({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.canvas },
-  flex: { flex: 1 },
-  content: { flexGrow: 1, padding: 22, paddingTop: 18, paddingBottom: 30 },
-  blueGlow: {
+  safe: {
+    flex: 1,
+    backgroundColor: luxury.background
+  },
+  flex: {
+    flex: 1
+  },
+  goldGlow: {
     position: "absolute",
-    top: 110,
-    right: -130,
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    backgroundColor: "rgba(184,217,236,0.24)"
+    width: 440,
+    height: 440,
+    borderRadius: 220,
+    top: -260,
+    right: -100,
+    backgroundColor: "rgba(201,164,95,0.12)"
+  },
+  blueBlackShade: {
+    position: "absolute",
+    width: 380,
+    height: 380,
+    borderRadius: 190,
+    bottom: -250,
+    left: -150,
+    backgroundColor: "rgba(120,130,148,0.055)"
+  },
+  content: {
+    width: "100%",
+    maxWidth: 850,
+    alignSelf: "center",
+    paddingHorizontal: 26,
+    paddingTop: 22,
+    paddingBottom: 34
   },
   header: {
     flexDirection: "row-reverse",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 30
+    marginBottom: 40
   },
-  region: { color: colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
-  back: { color: colors.redDeep, fontSize: 12, fontWeight: "800", padding: 8 },
-  heading: { alignItems: "flex-end", marginBottom: 20 },
-  headingAccent: { width: 36, height: 3, borderRadius: 3, backgroundColor: colors.gold, marginBottom: 13 },
-  kicker: { color: colors.redDeep, fontSize: 11, fontWeight: "800", marginBottom: 7, writingDirection: "rtl" },
-  title: { color: colors.ink, fontSize: 25, fontWeight: "800", textAlign: "right", writingDirection: "rtl", marginBottom: 8 },
-  subtitle: { color: colors.muted, fontSize: 12, lineHeight: 21, textAlign: "right", writingDirection: "rtl" },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: radii.large,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: "rgba(23,26,34,0.055)",
-    shadowColor: "#253347",
-    shadowOpacity: 0.06,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 2,
-    gap: 18
-  },
-  avatarArea: { alignItems: "center", paddingVertical: 4 },
-  avatar: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: "rgba(184,217,236,0.35)",
-    borderWidth: 2,
-    borderColor: "rgba(200,169,107,0.7)",
+  backButton: {
+    minHeight: 40,
+    flexDirection: "row-reverse",
     alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 10
+    gap: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.22)",
+    paddingHorizontal: 14,
+    backgroundColor: "rgba(255,255,255,0.04)"
   },
-  avatarLetter: { color: colors.ink, fontSize: 29, fontWeight: "800" },
+  back: {
+    color: luxury.goldPale,
+    fontFamily: fontFamilies.arabicSemiBold,
+    fontSize: 11
+  },
+  backArrow: {
+    color: luxury.goldBright,
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 14
+  },
+  regionPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.19)",
+    paddingVertical: 9,
+    paddingHorizontal: 13,
+    backgroundColor: "rgba(255,255,255,0.035)"
+  },
+  regionDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: luxury.goldBright
+  },
+  region: {
+    color: "rgba(242,221,169,0.72)",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 8,
+    letterSpacing: 1.4
+  },
+  heading: {
+    alignItems: "flex-end",
+    marginBottom: 24
+  },
+  kicker: {
+    color: luxury.goldBright,
+    fontFamily: fontFamilies.arabicSemiBold,
+    fontSize: 12,
+    marginBottom: 8
+  },
+  title: {
+    color: luxury.white,
+    fontFamily: fontFamilies.arabicBold,
+    fontSize: 34,
+    lineHeight: 48,
+    textAlign: "right",
+    writingDirection: "rtl"
+  },
+  subtitle: {
+    color: "rgba(231,226,215,0.63)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 12,
+    lineHeight: 23,
+    textAlign: "right",
+    writingDirection: "rtl",
+    maxWidth: 590,
+    marginTop: 7
+  },
+  card: {
+    borderRadius: 26,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.22)",
+    backgroundColor: "rgba(15,18,24,0.91)",
+    shadowColor: "#000000",
+    shadowOpacity: 0.38,
+    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 20 },
+    elevation: 12
+  },
+  cardTopLine: {
+    position: "absolute",
+    top: 0,
+    left: 28,
+    right: 28,
+    height: 1,
+    backgroundColor: "rgba(255,247,226,0.42)"
+  },
+  cardContent: {
+    padding: 27
+  },
+  profileIntro: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 15
+  },
+  avatar: {
+    width: 66,
+    height: 66,
+    borderRadius: 22,
+    position: "relative"
+  },
+  avatarGradient: {
+    flex: 1,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  avatarLetter: {
+    color: "#21190D",
+    fontFamily: fontFamilies.arabicBold,
+    fontSize: 29
+  },
   avatarBadge: {
     position: "absolute",
-    right: -2,
-    bottom: -1,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.gold,
+    width: 21,
+    height: 21,
+    bottom: -4,
+    left: -4,
+    borderRadius: 11,
     borderWidth: 2,
-    borderColor: "#FFFFFF",
+    borderColor: luxury.backgroundRaised,
     alignItems: "center",
-    justifyContent: "center"
+    justifyContent: "center",
+    backgroundColor: luxury.background
   },
-  avatarBadgeText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
-  avatarTitle: { color: colors.inkSoft, fontSize: 12, fontWeight: "800" },
-  avatarHint: { color: colors.muted, fontSize: 9, marginTop: 4, textAlign: "center" },
-  separator: { height: 1, backgroundColor: colors.line },
-  field: { gap: 8 },
-  labelRow: { flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" },
-  label: { color: colors.inkSoft, fontSize: 11, fontWeight: "800", textAlign: "right", writingDirection: "rtl" },
-  ltrHint: { color: colors.babyBlueDeep, fontSize: 10, fontWeight: "800" },
-  counter: { color: colors.muted, fontSize: 10 },
-  input: {
-    minHeight: 49,
-    backgroundColor: "#FAFBFC",
-    borderColor: colors.line,
-    borderWidth: 1,
-    borderRadius: 13,
-    paddingHorizontal: 13,
-    color: colors.ink,
+  avatarBadgeText: {
+    color: luxury.goldBright,
+    fontSize: 10
+  },
+  profileIntroCopy: {
+    flex: 1,
+    gap: 5,
+    alignItems: "flex-end"
+  },
+  profileIntroTitle: {
+    color: luxury.white,
+    fontFamily: fontFamilies.arabicBold,
+    fontSize: 14
+  },
+  profileIntroHint: {
+    color: "rgba(231,226,215,0.58)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 10,
+    lineHeight: 18,
+    textAlign: "right",
+    writingDirection: "rtl"
+  },
+  stepMark: {
+    color: "rgba(242,221,169,0.56)",
+    fontFamily: fontFamilies.latinBold,
     fontSize: 12,
-    textAlign: "right"
+    letterSpacing: 1.2
   },
-  ltrInput: { textAlign: "left", letterSpacing: 0.5 },
-  bioInput: { minHeight: 82, paddingTop: 13, textAlignVertical: "top" },
-  helper: { color: colors.muted, fontSize: 9, textAlign: "right" },
-  helperError: { color: colors.danger },
-  countryGrid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 7 },
+  separator: {
+    height: 1,
+    backgroundColor: "rgba(255,255,255,0.09)",
+    marginVertical: 24
+  },
+  field: {
+    marginBottom: 17
+  },
+  label: {
+    color: "rgba(248,247,242,0.86)",
+    fontFamily: fontFamilies.arabicSemiBold,
+    fontSize: 11,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginBottom: 8
+  },
+  labelRow: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    justifyContent: "space-between"
+  },
+  ltrHint: {
+    color: "rgba(242,221,169,0.60)",
+    fontFamily: fontFamilies.latinMedium,
+    fontSize: 9
+  },
+  counter: {
+    color: "rgba(242,221,169,0.58)",
+    fontFamily: fontFamilies.latinMedium,
+    fontSize: 9
+  },
+  input: {
+    minHeight: 54,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.11)",
+    backgroundColor: "rgba(0,0,0,0.27)",
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    color: luxury.white,
+    fontFamily: fontFamilies.arabic,
+    fontSize: 12,
+    writingDirection: "rtl"
+  },
+  ltrInput: {
+    fontFamily: fontFamilies.latinMedium,
+    writingDirection: "ltr"
+  },
+  bioInput: {
+    minHeight: 100,
+    textAlignVertical: "top",
+    lineHeight: 22
+  },
+  helper: {
+    color: "rgba(231,226,215,0.42)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 9,
+    lineHeight: 16,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginTop: 6
+  },
+  helperError: {
+    color: luxury.danger
+  },
+  countryGrid: {
+    flexDirection: "row-reverse",
+    flexWrap: "wrap",
+    gap: 8
+  },
   countryChip: {
+    minWidth: "30%",
     flexGrow: 1,
-    minWidth: "29%",
+    minHeight: 45,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.09)",
+    backgroundColor: "rgba(0,0,0,0.22)",
     flexDirection: "row-reverse",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 9,
-    borderRadius: 12,
-    backgroundColor: "#FAFBFC",
-    borderWidth: 1,
-    borderColor: colors.line
+    gap: 7,
+    paddingHorizontal: 9
   },
-  countryChipActive: { backgroundColor: "rgba(184,217,236,0.28)", borderColor: colors.babyBlueDeep },
-  countryFlag: { fontSize: 14 },
-  countryText: { color: colors.inkSoft, fontSize: 10, fontWeight: "700" },
-  countryTextActive: { color: colors.ink, fontWeight: "900" },
-  segmentRow: { flexDirection: "row", gap: 8 },
+  countryChipActive: {
+    borderColor: "rgba(242,221,169,0.48)",
+    backgroundColor: "rgba(201,164,95,0.13)"
+  },
+  countryFlag: {
+    fontSize: 14
+  },
+  countryText: {
+    color: "rgba(231,226,215,0.66)",
+    fontFamily: fontFamilies.arabicMedium,
+    fontSize: 10
+  },
+  countryTextActive: {
+    color: luxury.goldPale,
+    fontFamily: fontFamilies.arabicBold
+  },
+  segmentRow: {
+    flexDirection: "row-reverse",
+    gap: 8
+  },
   segment: {
     flex: 1,
-    minHeight: 45,
-    borderRadius: 12,
+    minHeight: 46,
+    borderRadius: 13,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: "#FAFBFC",
+    borderColor: "rgba(255,255,255,0.10)",
+    backgroundColor: "rgba(0,0,0,0.24)",
     alignItems: "center",
     justifyContent: "center"
   },
-  segmentActive: { backgroundColor: "rgba(200,169,107,0.15)", borderColor: colors.gold },
-  segmentText: { color: colors.muted, fontSize: 11, fontWeight: "700" },
-  segmentTextActive: { color: colors.ink, fontWeight: "900" },
-  privacyOptions: { gap: 8 },
+  segmentActive: {
+    borderColor: "rgba(242,221,169,0.48)",
+    backgroundColor: "rgba(201,164,95,0.13)"
+  },
+  segmentText: {
+    color: "rgba(231,226,215,0.62)",
+    fontFamily: fontFamilies.arabicMedium,
+    fontSize: 11
+  },
+  segmentTextActive: {
+    color: luxury.goldPale,
+    fontFamily: fontFamilies.arabicBold
+  },
+  privacyOptions: {
+    gap: 9
+  },
   privacyOption: {
-    minHeight: 68,
-    padding: 12,
+    minHeight: 70,
     flexDirection: "row-reverse",
     alignItems: "center",
-    borderRadius: 13,
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: "#FAFBFC",
-    gap: 10
+    borderColor: "rgba(255,255,255,0.09)",
+    backgroundColor: "rgba(0,0,0,0.22)"
   },
-  privacyActive: { borderColor: colors.babyBlueDeep, backgroundColor: "rgba(184,217,236,0.20)" },
-  privacyIcon: { color: colors.redDeep, fontSize: 22, width: 26, textAlign: "center" },
-  privacyCopy: { flex: 1, gap: 4 },
-  privacyTitle: { color: colors.inkSoft, textAlign: "right", fontSize: 11, fontWeight: "800" },
-  privacyTitleActive: { color: colors.ink },
-  privacyHint: { color: colors.muted, textAlign: "right", fontSize: 9 },
-  radio: { width: 17, height: 17, borderRadius: 9, borderWidth: 1.4, borderColor: "#B9C3CE" },
-  radioActive: { borderWidth: 5, borderColor: colors.babyBlueDeep },
-  errorBox: { backgroundColor: "#FFF1F1", borderWidth: 1, borderColor: "#F2D5D7", borderRadius: 12, padding: 11 },
-  errorText: { color: colors.danger, fontSize: 11, lineHeight: 18, textAlign: "right", writingDirection: "rtl" },
-  saveButton: { borderRadius: 14, overflow: "hidden", marginTop: 2 },
-  savePressed: { opacity: 0.88 },
-  saveDisabled: { opacity: 0.7 },
-  saveGradient: { minHeight: 51, alignItems: "center", justifyContent: "center" },
-  saveText: { color: "#FFFFFF", fontWeight: "800", fontSize: 12, writingDirection: "rtl" },
-  footer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 19 },
-  footerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.gold },
-  footerText: { color: "#9AA4B1", fontSize: 10, fontWeight: "600", writingDirection: "rtl" }
+  privacyActive: {
+    borderColor: "rgba(242,221,169,0.43)",
+    backgroundColor: "rgba(201,164,95,0.10)"
+  },
+  privacyIcon: {
+    color: luxury.goldBright,
+    fontSize: 22,
+    width: 25,
+    textAlign: "center"
+  },
+  privacyCopy: {
+    flex: 1,
+    alignItems: "flex-end",
+    gap: 3
+  },
+  privacyTitle: {
+    color: luxury.white,
+    fontFamily: fontFamilies.arabicSemiBold,
+    fontSize: 11
+  },
+  privacyTitleActive: {
+    color: luxury.goldPale
+  },
+  privacyHint: {
+    color: "rgba(231,226,215,0.52)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 9,
+    textAlign: "right",
+    writingDirection: "rtl"
+  },
+  radio: {
+    width: 17,
+    height: 17,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: "rgba(242,221,169,0.42)"
+  },
+  radioActive: {
+    borderWidth: 5,
+    borderColor: luxury.goldBright
+  },
+  errorBox: {
+    flexDirection: "row-reverse",
+    gap: 9,
+    alignItems: "center",
+    backgroundColor: "rgba(240,138,134,0.09)",
+    borderWidth: 1,
+    borderColor: "rgba(240,138,134,0.28)",
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 15
+  },
+  errorMark: {
+    color: luxury.danger,
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 14
+  },
+  errorText: {
+    flex: 1,
+    color: "#F3B5B1",
+    fontFamily: fontFamilies.arabicMedium,
+    fontSize: 10,
+    lineHeight: 17,
+    textAlign: "right",
+    writingDirection: "rtl"
+  },
+  saveButton: {
+    borderRadius: 15,
+    overflow: "hidden",
+    marginTop: 5,
+    shadowColor: luxury.gold,
+    shadowOpacity: 0.22,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 7
+  },
+  savePressed: {
+    opacity: 0.91
+  },
+  saveDisabled: {
+    opacity: 0.65
+  },
+  saveGradient: {
+    minHeight: 57,
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 11
+  },
+  saveText: {
+    color: "#21190D",
+    fontFamily: fontFamilies.arabicBold,
+    fontSize: 12
+  },
+  saveArrow: {
+    color: "#32230E",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 16
+  },
+  cardFootnote: {
+    color: "rgba(231,226,215,0.36)",
+    fontFamily: fontFamilies.arabic,
+    fontSize: 9,
+    textAlign: "center",
+    writingDirection: "rtl",
+    marginTop: 13
+  },
+  footer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    marginTop: 22
+  },
+  footerDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: luxury.gold
+  },
+  footerText: {
+    color: "rgba(231,226,215,0.30)",
+    fontFamily: fontFamilies.latinBold,
+    fontSize: 7,
+    letterSpacing: 1.3
+  }
 });
